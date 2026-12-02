@@ -8,6 +8,8 @@
 
 Next.js 14 · TypeScript · Tailwind CSS · Framer Motion · Recharts · Supabase (PostgreSQL + Auth + Realtime) · Installable PWA
 
+### ▶ [Open the live demo](https://liyahathali.github.io/glassflow-factory-erp/)
+
 [Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Connect Supabase](#connect-a-real-database-supabase) · [Mobile apps](#android--ios) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md)
 
 </div>
@@ -124,6 +126,18 @@ The website and the installed mobile app use the same Supabase backend, and **Re
 | `SUPABASE_SERVICE_ROLE_KEY` | scripts only | Used by `create-demo-users.mjs`. **Never** expose to the browser |
 | `NEXT_PUBLIC_TRUCK_WAIT_ALERT_MINUTES` | browser | Waiting alert threshold (default 45) |
 | `NEXT_PUBLIC_REJECTION_ALERT_PERCENT` | browser | Rejection alert threshold (default 5) |
+
+## Publish on GitHub Pages
+
+`.github/workflows/pages.yml` builds a static version of the app and publishes it to
+`https://<user>.github.io/<repo>/` on every push to `main`.
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions** (one-time).
+2. Push to `main` (or run the workflow from the **Actions** tab).
+
+With no Supabase variables the site runs in demo mode. To publish a live, database-backed site, add
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` under **Settings → Secrets and variables → Actions → Variables**.
+Local check: `GITHUB_PAGES=true npm run build` writes the site to `out/`.
 
 ## Android & iOS
 
