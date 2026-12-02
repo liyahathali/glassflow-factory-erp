@@ -95,16 +95,17 @@ Use **Settings → Reset demo data** to regenerate the sample set.
    npx supabase db push                     # runs supabase/migrations/*
    ```
    or paste each file in `supabase/migrations/` (in order) into the SQL editor.
-3. Edit **PART A** of `supabase/seed.sql` (departments, shifts, lines, machines, bottle types) to match your plant and run it. Run **PART B** only if you want sample data.
+3. Edit `supabase/seed.sql` (departments, shifts, lines, machines, bottle types) to match your plant and run it. `supabase/seed-demo.sql` adds flagged sample data — only for a demo/staging database.
 4. Copy the environment file and fill in **Project Settings → API**:
    ```bash
    cp .env.example .env.local
    ```
-5. Create users in **Authentication → Users**. Every new user starts as `employee`; an admin promotes them:
+5. People open the app and choose **Create account**. Every new account starts as a plain `employee` with no factory data.
+   Make your own account admin once in the SQL editor:
    ```sql
-   update public.profiles set role = 'admin' where id = '<auth-user-uuid>';
-   update public.profiles set employee_id = '<employees.id>' where id = '<auth-user-uuid>'; -- link staff logins
+   update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
+   From then on use the in-app **Users** page to give each person a role, link them to their employee record, or switch access off.
    For a staging project you can create one account per role with random passwords:
    ```bash
    node --env-file=.env.local scripts/create-demo-users.mjs

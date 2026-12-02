@@ -58,4 +58,29 @@ do $$ begin
            (select role from public.profiles where id = auth.uid()) = 'security', 'no self escalation';
   end;
 end $$;
+do $$ begin
+  assert (select current_setting('request.jwt.claim.sub')) is not null;
+end $$;
 reset role;
+-- deactivated users lose all access
+update public.profiles set is_active = false where id = '00000000-0000-0000-0000-00000000000a';
+set role authenticated;
+do $$ begin
+  assert (select count(*) from public.truck_transactions) = 0, 'inactive user must see nothing';
+  assert (select count(*) from public.profiles) = 1, 'inactive user still sees own profile';
+end $$;
+reset role;
+-- admin cannot demote self
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000b', 'boss@test');
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000000b';
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+do $$ begin
+  begin
+    update public.profiles set role = 'manager' where id = '00000000-0000-0000-0000-00000000000b';
+    raise exception 'should have failed';
+  exception when raise_exception then
+    if sqlerrm = 'should have failed' then raise; end if;
+  end;
+  assert (select email from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 'boss@test', 'email captured';
+end $$;
+

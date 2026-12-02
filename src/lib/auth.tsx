@@ -20,7 +20,11 @@ export const DEMO_ACCOUNTS: SessionUser[] = [
 interface AuthContext {
   user: SessionUser | null;
   ready: boolean;
+  /** Shown on the login page, e.g. when an admin has deactivated the account */
+  notice: string | null;
   signIn: (email: string, password?: string) => Promise<void>;
+  /** Live mode only. Returns true when the user must confirm their email first. */
+  signUp: (name: string, email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
 
@@ -30,9 +34,17 @@ const DEMO_KEY = "glassflow.demo.user";
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [ready, setReady] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const loadProfile = useCallback(async (id: string, email: string) => {
-    const { data } = await supabase().from("profiles").select("full_name, role, employee_id").eq("id", id).single();
+    const { data } = await supabase().from("profiles").select("full_name, role, employee_id, is_active").eq("id", id).single();
+    if (data && data.is_active === false) {
+      setNotice("Your access has been switched off. Please contact your factory admin.");
+      await supabase().auth.signOut();
+      setUser(null);
+      return;
+    }
+    setNotice(null);
     setUser({
       id, email, name: (data?.full_name as string) ?? email,
       role: ((data?.role as Role) ?? "employee"), employee_id: (data?.employee_id as string) ?? null,
@@ -70,13 +82,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(error.message === "Invalid login credentials" ? "Incorrect email or password." : error.message);
   }, []);
 
+  const signUp = useCallback(async (name: string, email: string, password: string) => {
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    const { data, error } = await supabase().auth.signUp({
+      email: email.trim(), password,
+      options: { data: { full_name: name.trim() }, emailRedirectTo: `${window.location.origin}${base}/login/` },
+    });
+    if (error) throw new Error(error.message);
+    return !data.session;
+  }, []);
+
   const signOut = useCallback(async () => {
     if (isLiveMode) await supabase().auth.signOut();
     else localStorage.removeItem(DEMO_KEY);
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signOut }), [user, ready, signIn, signOut]);
+  const value = useMemo(() => ({ user, ready, notice, signIn, signUp, signOut }), [user, ready, notice, signIn, signUp, signOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

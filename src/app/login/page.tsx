@@ -1,17 +1,20 @@
 "use client";
 import { motion } from "framer-motion";
-import { ArrowRight, KeyRound, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, KeyRound, Mail, ShieldCheck, User, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/layout/logo";
-import { Badge, Button, Field, Input } from "@/components/ui";
+import { Badge, Button, Field, Input, Tabs } from "@/components/ui";
 import { DEMO_ACCOUNTS, useAuth } from "@/lib/auth";
 import { HOME_FOR, ROLE_DESCRIPTION, ROLE_LABEL } from "@/lib/rbac";
 import { isLiveMode } from "@/lib/supabase";
 
 export default function LoginPage() {
-  const { user, signIn } = useAuth();
+  const { user, signIn, signUp, notice } = useAuth();
   const router = useRouter();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
+  const [done, setDone] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -23,9 +26,21 @@ export default function LoginPage() {
     e.preventDefault();
     setErr(null);
     if (!/^\S+@\S+\.\S+$/.test(email)) return setErr("Enter a valid email address.");
-    if (password.length < 6) return setErr("Password must be at least 6 characters.");
+    if (mode === "signup") {
+      if (name.trim().length < 2) return setErr("Enter your full name.");
+      if (password.length < 8 || !/\d/.test(password) || !/[A-Za-z]/.test(password))
+        return setErr("Use at least 8 characters with letters and numbers.");
+    } else if (password.length < 6) return setErr("Password must be at least 6 characters.");
     setBusy("form");
-    try { await signIn(email, password); } catch (x) { setErr(x instanceof Error ? x.message : "Sign-in failed"); } finally { setBusy(null); }
+    try {
+      if (mode === "signup") {
+        const needsConfirm = await signUp(name, email, password);
+        setDone(needsConfirm
+          ? "Account created. Open the confirmation email we sent you, then sign in. Your admin will give you access to the right modules."
+          : "Account created. Your admin will give you access to the right modules.");
+        setMode("signin");
+      } else await signIn(email, password);
+    } catch (x) { setErr(x instanceof Error ? x.message : "Something went wrong"); } finally { setBusy(null); }
   }
 
   return (
@@ -41,17 +56,25 @@ export default function LoginPage() {
         <div className="card p-6">
           {isLiveMode ? (
             <form onSubmit={submit} className="space-y-4" noValidate>
+              <Tabs className="w-full [&>button]:flex-1" value={mode} onChange={(m) => { setMode(m); setErr(null); }}
+                items={[{ value: "signin", label: "Sign in" }, { value: "signup", label: "Create account" }]} />
+              {notice && <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300" role="alert">{notice}</p>}
+              {done && <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300" role="status">{done}</p>}
+              {mode === "signup" && <Field label="Full name">{(id) => (
+                <div className="relative"><User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-steel-400" />
+                  <Input id={id} autoComplete="name" className="pl-9" value={name} onChange={(e) => setName(e.target.value)} required /></div>
+              )}</Field>}
               <Field label="Work email">{(id) => (
                 <div className="relative"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-steel-400" />
                   <Input id={id} type="email" autoComplete="username" className="pl-9" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
               )}</Field>
               <Field label="Password">{(id) => (
                 <div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-steel-400" />
-                  <Input id={id} type="password" autoComplete="current-password" className="pl-9" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+                  <Input id={id} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} className="pl-9" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
               )}</Field>
               {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400" role="alert">{err}</p>}
-              <Button type="submit" className="w-full" loading={busy === "form"} icon={<ArrowRight className="h-4 w-4" />}>Sign in</Button>
-              <p className="muted flex items-center justify-center gap-1.5 text-xs"><ShieldCheck className="h-3.5 w-3.5" /> Access is controlled by your assigned role</p>
+              <Button type="submit" className="w-full" loading={busy === "form"} icon={mode === "signup" ? <UserPlus className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}>{mode === "signup" ? "Create account" : "Sign in"}</Button>
+              <p className="muted flex items-center justify-center gap-1.5 text-xs"><ShieldCheck className="h-3.5 w-3.5" /> {mode === "signup" ? "New accounts start with no factory access until an admin assigns a role" : "Access is controlled by your assigned role"}</p>
             </form>
           ) : (
             <div>

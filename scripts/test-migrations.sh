@@ -11,5 +11,6 @@ PSQL=(psql -h "$DIR" -p $PORT -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -f "$ROOT/scripts/supabase-stub.sql"
 for f in "$ROOT"/supabase/migrations/*.sql; do echo "→ $(basename "$f")"; "${PSQL[@]}" -f "$f"; done
 echo "→ seed.sql"; "${PSQL[@]}" -f "$ROOT/supabase/seed.sql"
+echo "→ seed-demo.sql"; "${PSQL[@]}" -f "$ROOT/supabase/seed-demo.sql"
 echo "→ assertions"; "${PSQL[@]}" -f "$ROOT/scripts/test-assertions.sql"
 echo "✔ database checks passed"

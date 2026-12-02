@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3, Bell, ClipboardList, Factory, FileText, LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
-  PanelLeftClose, PanelLeftOpen, Settings, ShieldAlert, Sun, Truck, UserCircle, Users, X,
+  PanelLeftClose, PanelLeftOpen, Settings, ShieldAlert, Sun, Truck, UserCircle, UserCog, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -26,6 +26,7 @@ export const NAV: NavItem[] = [
   { href: "/reports", label: "Reports", icon: FileText, perm: "reports:view" },
   { href: "/notifications", label: "Alerts", icon: Bell, perm: "notifications:view" },
   { href: "/me", label: "My work", icon: UserCircle, perm: "self:view" },
+  { href: "/users", label: "Users", icon: UserCog, perm: "settings:admin" },
   { href: "/settings", label: "Settings", icon: Settings, perm: "self:view" },
 ];
 
