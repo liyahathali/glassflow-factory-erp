@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-steel-50 text-steel-900 antialiased dark:bg-steel-950 dark:text-steel-100;
+    background-image:
+      radial-gradient(1200px 600px at 100% -10%, rgb(6 182 212 / 0.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgb(245 158 11 / 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+  :focus-visible { @apply outline-none ring-2 ring-glass-500 ring-offset-2 ring-offset-steel-50 dark:ring-offset-steel-950; }
+  ::selection { @apply bg-glass-400/30; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: .5; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-steel-200/80 bg-white/80 shadow-card backdrop-blur-xl
+           dark:border-white/[0.07] dark:bg-steel-900/60;
+  }
+  .label { @apply mb-1.5 block text-xs font-medium text-steel-600 dark:text-steel-300; }
+  .input {
+    @apply h-10 w-full rounded-xl border border-steel-200 bg-white px-3 text-sm text-steel-900 placeholder:text-steel-400
+           transition focus:border-glass-500 focus:outline-none focus:ring-2 focus:ring-glass-500/30
+           disabled:opacity-60 dark:border-white/10 dark:bg-steel-950/60 dark:text-steel-100;
+  }
+  .kpi-num { @apply font-mono tabular-nums tracking-tight; }
+  .muted { @apply text-steel-500 dark:text-steel-400; }
+  .skeleton { @apply relative overflow-hidden rounded-lg bg-steel-200/70 dark:bg-white/5; }
+  .skeleton::after {
+    content: ""; @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.25), transparent);
+  }
+  .scrollbar-thin { scrollbar-width: thin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  aside, nav, header, .no-print { display: none !important; }
+  body { background: white !important; }
+}
