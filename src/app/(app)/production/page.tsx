@@ -80,7 +80,7 @@ function ProductionInner() {
         <StatCard label={tr("Target")} value={summary.target} icon={<Target className="h-4 w-4" />} tone="steel" />
         <StatCard label={tr("Manufactured")} value={summary.actual} icon={<Factory className="h-4 w-4" />} tone="glass" />
         <StatCard label={tr("Accepted")} value={summary.accepted} icon={<PackageCheck className="h-4 w-4" />} tone="emerald" />
-        <StatCard label={tr("Rejected")} value={summary.rejected} icon={<PackageX className="h-4 w-4" />} tone="rose" hint={fmtPct(summary.rejectionRate) + " rejection"} />
+        <StatCard label={tr("Rejected")} value={summary.rejected} icon={<PackageX className="h-4 w-4" />} tone="rose" hint={tr("{n} rejection", { n: fmtPct(summary.rejectionRate) })} />
         <StatCard label={tr("Efficiency")} value={summary.efficiency} format={(n) => `${n.toFixed(1)}%`} icon={<CheckCircle2 className="h-4 w-4" />} tone="violet" />
         <StatCard label={tr("Downtime")} value={m.downMin} format={(n) => fmtDuration(n)} icon={<Wrench className="h-4 w-4" />} tone="molten" hint={tr("{n} events", { n: m.downtime.length })} />
       </div>

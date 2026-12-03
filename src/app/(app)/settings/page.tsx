@@ -73,14 +73,14 @@ export default function SettingsPage() {
               }}>{tr("Remove demo data")}</Button>
             )}
           </div>
-          <p className="muted mt-3 text-xs">Alert thresholds: truck waiting &gt; {THRESHOLDS.truckWaitMinutes} min · rejection &gt; {THRESHOLDS.rejectionPercent}% · turnaround SLA {THRESHOLDS.truckSlaMinutes} min.</p>
+          <p className="muted mt-3 text-xs">{tr("Alert thresholds: truck waiting > {w} min · rejection > {r}% · turnaround SLA {s} min.", { w: THRESHOLDS.truckWaitMinutes, r: THRESHOLDS.rejectionPercent, s: THRESHOLDS.truckSlaMinutes })}</p>
         </Card>
       </div>
 
       <Card title={tr("Roles & permissions")} subtitle={tr("Enforced in the database by Row Level Security — the UI simply mirrors it")}>
         <div className="scrollbar-thin -mx-4 overflow-x-auto sm:-mx-5">
           <table className="w-full min-w-[720px] text-sm">
-            <thead><tr className="border-b border-steel-200 text-left text-xs text-steel-500 dark:border-white/5"><th className="px-5 py-2">{tr("Role")}</th>{MODULES.map(([m]) => <th key={m} className="px-2 py-2 text-center font-medium">{m}</th>)}</tr></thead>
+            <thead><tr className="border-b border-steel-200 text-left text-xs text-steel-500 dark:border-white/5"><th className="px-5 py-2">{tr("Role")}</th>{MODULES.map(([m]) => <th key={m} className="px-2 py-2 text-center font-medium">{tr(m)}</th>)}</tr></thead>
             <tbody>
               {(Object.keys(ROLE_PERMISSIONS) as Role[]).map((r) => (
                 <tr key={r} className={`border-b border-steel-100 last:border-0 dark:border-white/[0.04] ${r === user?.role ? "bg-glass-500/5" : ""}`}>

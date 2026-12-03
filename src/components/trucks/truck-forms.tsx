@@ -181,7 +181,7 @@ export function TruckDetail({ tx, onClose }: { tx: TruckTransaction | null; onCl
   }
 
   return (
-    <Modal open={!!tx} onClose={onClose} title={`${reg} · ${tx.operation}`} wide
+    <Modal open={!!tx} onClose={onClose} title={`${reg} · ${tr(tx.operation)}`} wide
       footer={<>
         {can(user?.role, "trucks:delete") && <Button variant="ghost" className="mr-auto text-rose-500" icon={<Trash2 className="h-4 w-4" />}
           onClick={async () => { if (confirm(tr("Delete this truck transaction? This cannot be undone."))) { await remove("truckTx", tx.id); toast(tr("Deleted")); onClose(); } }}>{tr("Delete")}</Button>}

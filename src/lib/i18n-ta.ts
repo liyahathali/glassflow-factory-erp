@@ -39,6 +39,12 @@ export const TA: Record<string, string> = {
   "Choose English or Tamil for menus and pages.": "மெனு மற்றும் பக்கங்களுக்கு ஆங்கிலம் அல்லது தமிழைத் தேர்ந்தெடுக்கவும்.",
   About: "பற்றி",
   Close: "மூடு",
+  Video: "வீடியோ",
+  "Watch the app demo video": "செயலி டெமோ வீடியோவைப் பாருங்கள்",
+  "App demo video (Tamil)": "செயலி டெமோ வீடியோ (தமிழ்)",
+  "Your browser cannot play this video.": "உங்கள் உலாவியில் இந்த வீடியோவை இயக்க முடியவில்லை.",
+  "The video uses sample data to show every feature. Your own app shows your real factory data.":
+    "எல்லா வசதிகளையும் காட்ட இந்த வீடியோவில் மாதிரி தரவு பயன்படுத்தப்பட்டுள்ளது. உங்கள் செயலியில் உங்கள் உண்மையான தொழிற்சாலைத் தரவு காட்டப்படும்.",
 
   // ── Roles ─────────────────────────────────────────────────────────────
   Admin: "நிர்வாகி",
@@ -208,6 +214,7 @@ export const TA: Record<string, string> = {
   "Availability × Performance × Quality": "கிடைப்பு × செயல்பாடு × தரம்",
   "Rejected / damaged": "நிராகரிக்கப்பட்டது / சேதம்",
   "{n} rejection rate": "{n} நிராகரிப்பு விகிதம்",
+  "{n} rejection": "{n} நிராகரிப்பு",
   "Pending orders": "நிலுவையில் உள்ள ஆர்டர்கள்",
   "{n} bottles to dispatch": "அனுப்ப வேண்டிய பாட்டில்கள் {n}",
   "Truck yard · live": "லாரி வளாகம் · நேரலை",
@@ -670,6 +677,8 @@ export const TA: Record<string, string> = {
   "Register trucks": "லாரிகளைப் பதிவு செய்",
   "Update trucks": "லாரிகளைப் புதுப்பி",
   "Admin settings": "நிர்வாக அமைப்புகள்",
+  "Alert thresholds: truck waiting > {w} min · rejection > {r}% · turnaround SLA {s} min.":
+    "எச்சரிக்கை வரம்புகள்: லாரி காத்திருப்பு > {w} நிமி · நிராகரிப்பு > {r}% · சுற்று நேர SLA {s} நிமி.",
   "Bottle catalogue": "பாட்டில் பட்டியல்",
   "{n} bottle types": "{n} பாட்டில் வகைகள்",
   "Capacity (ml)": "கொள்ளளவு (ml)",

@@ -14,6 +14,7 @@ import { useFactory } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import { Badge, Button, Skeleton, StatusDot } from "../ui";
 import { Logo } from "./logo";
+import { VideoButton } from "./video-button";
 import { DeveloperCredit, LanguageToggle } from "@/lib/i18n";
 import { tr } from "@/lib/i18n";
 
@@ -121,6 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {loading && <span className="muted text-xs">{tr("Syncing…")}</span>}
             </div>
             <div className="ml-auto flex items-center gap-1">
+              <VideoButton />
               <LanguageToggle className="mr-1" />
               <Button variant="ghost" size="icon" onClick={toggle} aria-label={tr("Toggle dark mode")}>
                 {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -142,8 +144,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {error && <div className="bg-rose-500/10 px-4 py-1.5 text-center text-xs text-rose-600">{tr("Could not load data")}: {error}</div>}
         </header>
 
-        <AnimatePresence mode="wait">
-          <motion.main key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+        {/* Re-keyed on route change: each page fades in. No exit animation — with the
+            App Router, AnimatePresence "wait" could leave the new page stuck invisible. */}
+          <motion.main key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="mx-auto w-full max-w-[1500px] px-4 pb-28 pt-5 sm:px-6 lg:pb-10">
             {allowed ? children : (
@@ -154,7 +157,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             )}
           </motion.main>
-        </AnimatePresence>
       </div>
 
       {/* Bottom navigation (mobile) */}

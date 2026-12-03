@@ -9,6 +9,7 @@ import { DEMO_ACCOUNTS, useAuth } from "@/lib/auth";
 import { HOME_FOR, ROLE_DESCRIPTION, ROLE_LABEL } from "@/lib/rbac";
 import { isLiveMode } from "@/lib/supabase";
 import { DeveloperCredit, LanguageToggle, tr } from "@/lib/i18n";
+import { VideoButton } from "@/components/layout/video-button";
 
 export default function LoginPage() {
   const { user, signIn, signUp, notice } = useAuth();
@@ -47,7 +48,7 @@ export default function LoginPage() {
   return (
     <div className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-10">
       <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(148,163,184,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,.12)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-      <div className="absolute right-4 top-4 pt-[env(safe-area-inset-top)]"><LanguageToggle /></div>
+      <div className="absolute right-4 top-4 flex items-center gap-2 pt-[env(safe-area-inset-top)]"><VideoButton /><LanguageToggle /></div>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="relative w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <LogoMark className="h-14 w-14" />
