@@ -14,6 +14,7 @@ import { useMetrics } from "@/lib/metrics";
 import { can } from "@/lib/rbac";
 import { useFactory, useLookups } from "@/lib/store";
 import type { TruckTransaction } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 function TrucksInner() {
   const { user } = useAuth();
@@ -43,7 +44,7 @@ function TrucksInner() {
   const columns: Column<TruckTransaction>[] = [
     { key: "reg", header: "Truck", cell: (t) => <span className="font-mono font-medium">{lk.truck.get(t.truck_id)?.registration_no}</span>, sort: (t) => lk.truck.get(t.truck_id)?.registration_no ?? "" },
     { key: "driver", header: "Driver", cell: (t) => <div><div>{t.driver_name}</div><div className="muted text-xs">{t.driver_phone ?? ""}</div></div>, hideOnMobile: true },
-    { key: "op", header: "Operation", cell: (t) => <Badge tone={t.operation === "loading" ? "glass" : "warning"}>{t.operation === "loading" ? <ArrowUpFromLine className="h-3 w-3" /> : <ArrowDownToLine className="h-3 w-3" />}{t.operation}</Badge> },
+    { key: "op", header: "Operation", cell: (t) => <Badge tone={t.operation === "loading" ? "glass" : "warning"}>{t.operation === "loading" ? <ArrowUpFromLine className="h-3 w-3" /> : <ArrowDownToLine className="h-3 w-3" />}{tr(t.operation)}</Badge> },
     { key: "cargo", header: "Cargo", cell: (t) => t.cargo === "bottles" ? lk.bottle.get(t.bottle_type_id ?? "")?.name : t.material_description ?? t.cargo, hideOnMobile: true },
     { key: "qty", header: "Quantity", cell: (t) => <span className="kpi-num">{fmtNum(t.quantity)}</span>, sort: (t) => t.quantity, className: "text-right" },
     { key: "arr", header: "Arrived", cell: (t) => fmtDateTime(t.arrived_at), sort: (t) => t.arrived_at },
@@ -52,51 +53,51 @@ function TrucksInner() {
       return <span className="kpi-num">{fmtDuration(live)}</span>;
     }, sort: (t) => t.waiting_minutes ?? 0 },
     { key: "tat", header: "Turnaround", cell: (t) => <span className="kpi-num">{fmtDuration(t.turnaround_minutes)}</span>, sort: (t) => t.turnaround_minutes ?? 0, hideOnMobile: true },
-    { key: "status", header: "Status", cell: (t) => <Badge tone={STATUS_TONE[t.status]}>{STATUS_LABEL[t.status]}</Badge>, sort: (t) => t.status },
+    { key: "status", header: "Status", cell: (t) => <Badge tone={STATUS_TONE[t.status]}>{tr(STATUS_LABEL[t.status])}</Badge>, sort: (t) => t.status },
   ];
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Truck management" subtitle="Gate entry, loading / unloading and exit — waiting and processing times are calculated automatically."
+      <PageHeader title={tr("Truck management")} subtitle={tr("Gate entry, loading / unloading and exit — waiting and processing times are calculated automatically.")}
         actions={<>
           <FilterBar value={filters} onChange={setFilters} showDepartment={false} />
-          {can(user?.role, "trucks:register") && <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>Register arrival</Button>}
+          {can(user?.role, "trucks:register") && <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>{tr("Register arrival")}</Button>}
         </>} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-        <StatCard label="Trucks (period)" value={m.trucks.arrivals} icon={<TruckIcon className="h-4 w-4" />} tone="violet" />
-        <StatCard label="Inside now" value={inYard.length} icon={<Warehouse className="h-4 w-4" />} tone="steel" live />
-        <StatCard label="Completed" value={m.trucks.completed} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" hint={fmtPct(m.trucks.completionRate, 0) + " of arrivals"} />
-        <StatCard label="Bottles loaded" value={m.trucks.bottlesLoaded} icon={<ArrowUpFromLine className="h-4 w-4" />} tone="glass" />
-        <StatCard label="Bottles unloaded" value={m.trucks.bottlesUnloaded} icon={<ArrowDownToLine className="h-4 w-4" />} tone="molten" />
-        <StatCard label="Avg waiting" value={m.trucks.avgWait} format={(n) => fmtDuration(n)} icon={<Clock className="h-4 w-4" />} tone="molten" />
-        <StatCard label="Avg processing" value={m.trucks.avgTurnaround} format={(n) => fmtDuration(n)} icon={<Timer className="h-4 w-4" />} tone="glass" hint={`${fmtPct(m.trucks.slaCompliance, 0)} within 90-min SLA`} />
+        <StatCard label={tr("Trucks (period)")} value={m.trucks.arrivals} icon={<TruckIcon className="h-4 w-4" />} tone="violet" />
+        <StatCard label={tr("Inside now")} value={inYard.length} icon={<Warehouse className="h-4 w-4" />} tone="steel" live />
+        <StatCard label={tr("Completed")} value={m.trucks.completed} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" hint={tr("{n} of arrivals", { n: fmtPct(m.trucks.completionRate, 0) })} />
+        <StatCard label={tr("Bottles loaded")} value={m.trucks.bottlesLoaded} icon={<ArrowUpFromLine className="h-4 w-4" />} tone="glass" />
+        <StatCard label={tr("Bottles unloaded")} value={m.trucks.bottlesUnloaded} icon={<ArrowDownToLine className="h-4 w-4" />} tone="molten" />
+        <StatCard label={tr("Avg waiting")} value={m.trucks.avgWait} format={(n) => fmtDuration(n)} icon={<Clock className="h-4 w-4" />} tone="molten" />
+        <StatCard label={tr("Avg processing")} value={m.trucks.avgTurnaround} format={(n) => fmtDuration(n)} icon={<Timer className="h-4 w-4" />} tone="glass" hint={tr("{n} within 90-min SLA", { n: fmtPct(m.trucks.slaCompliance, 0) })} />
       </div>
 
-      <Card title="Yard movement" subtitle="Tap a truck to update its stage — it moves along the pipeline automatically">
+      <Card title={tr("Yard movement")} subtitle={tr("Tap a truck to update its stage — it moves along the pipeline automatically")}>
         <TruckPipeline txs={pipelineTxs} onSelect={(t) => setSelected(t.id)} />
       </Card>
 
-      <Card title="Truck transactions" subtitle={`${fmtNum(m.trucks.totalTransported)} units transported (completed trips)`}>
+      <Card title={tr("Truck transactions")} subtitle={tr("{n} units transported (completed trips)", { n: fmtNum(m.trucks.totalTransported) })}>
         <DataTable rows={rows} columns={columns} onRowClick={(t) => setSelected(t.id)}
           search={(t) => `${lk.truck.get(t.truck_id)?.registration_no} ${t.driver_name} ${t.driver_phone ?? ""} ${t.material_description ?? ""}`}
           toolbar={<div className="flex gap-2">
-            <Select aria-label="Status filter" className="w-40" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="all">All statuses</option>
+            <Select aria-label={tr("Status filter")} className="w-48" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="all">{tr("All statuses")}</option>
               {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </Select>
-            <Select aria-label="Operation filter" className="w-44" value={op} onChange={(e) => setOp(e.target.value)}>
-              <option value="all">All operations</option><option value="loading">Loading</option><option value="unloading">Unloading</option>
+            <Select aria-label={tr("Operation filter")} className="w-52" value={op} onChange={(e) => setOp(e.target.value)}>
+              <option value="all">{tr("All operations")}</option><option value="loading">{tr("Loading")}</option><option value="unloading">{tr("Unloading")}</option>
             </Select>
           </div>}
-          empty="No trucks in this period"
+          empty={tr("No trucks in this period")}
           mobileCard={(t) => (
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="font-mono text-sm font-medium">{lk.truck.get(t.truck_id)?.registration_no}</div>
                 <div className="muted truncate text-xs">{t.operation} · {fmtNum(t.quantity)} · {fmtDateTime(t.arrived_at)}</div>
               </div>
-              <Badge tone={STATUS_TONE[t.status]}>{STATUS_LABEL[t.status]}</Badge>
+              <Badge tone={STATUS_TONE[t.status]}>{tr(STATUS_LABEL[t.status])}</Badge>
             </div>
           )} />
       </Card>

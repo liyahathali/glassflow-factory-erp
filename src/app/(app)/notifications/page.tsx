@@ -6,6 +6,7 @@ import { Badge, Button, Card, EmptyState, PageHeader, Tabs } from "@/components/
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/format";
 import { useFactory } from "@/lib/store";
+import { tr } from "@/lib/i18n";
 
 const ICON: Record<string, typeof Info> = {
   truck_arrival: Truck, truck_waiting: Clock, loading_completed: CheckCircle2, target_achieved: CheckCircle2,
@@ -23,11 +24,11 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Smart notifications" subtitle="Truck arrivals & waits, loading completion, targets, rejection, attendance and downtime"
-        actions={<Button variant="secondary" icon={<CheckCheck className="h-4 w-4" />} disabled={!unread.length} onClick={() => markRead(unread.map((n) => n.id))}>Mark all read</Button>} />
-      <Tabs value={filter} onChange={setFilter} items={[{ value: "all", label: `All (${all.length})` }, { value: "unread", label: `Unread (${unread.length})` }, { value: "critical", label: "Needs attention" }]} />
+      <PageHeader title={tr("Smart notifications")} subtitle={tr("Truck arrivals & waits, loading completion, targets, rejection, attendance and downtime")}
+        actions={<Button variant="secondary" icon={<CheckCheck className="h-4 w-4" />} disabled={!unread.length} onClick={() => markRead(unread.map((n) => n.id))}>{tr("Mark all read")}</Button>} />
+      <Tabs value={filter} onChange={setFilter} items={[{ value: "all", label: tr("All ({n})", { n: all.length }) }, { value: "unread", label: tr("Unread ({n})", { n: unread.length }) }, { value: "critical", label: "Needs attention" }]} />
       <Card>
-        {list.length === 0 ? <EmptyState icon={<BellOff className="h-5 w-5" />} title="Nothing here" text="New alerts appear automatically as data is entered." /> : (
+        {list.length === 0 ? <EmptyState icon={<BellOff className="h-5 w-5" />} title={tr("Nothing here")} text={tr("New alerts appear automatically as data is entered.")} /> : (
           <ul className="divide-y divide-steel-100 dark:divide-white/[0.04]">
             {list.map((n) => {
               const Icon = ICON[n.kind] ?? Info;
@@ -36,9 +37,9 @@ export default function NotificationsPage() {
                   <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", COLOR[n.severity])}><Icon className="h-4 w-4" /></span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={cn("text-sm", !n.read ? "font-semibold" : "font-medium")}>{n.title}</span>
-                      {!n.read && <span className="h-2 w-2 rounded-full bg-glass-500" aria-label="unread" />}
-                      {n.id.startsWith("live-") && <Badge tone="critical">active</Badge>}
+                      <span className={cn("text-sm", !n.read ? "font-semibold" : "font-medium")}>{tr(n.title)}</span>
+                      {!n.read && <span className="h-2 w-2 rounded-full bg-glass-500" aria-label={tr("unread")} />}
+                      {n.id.startsWith("live-") && <Badge tone="critical">{tr("active")}</Badge>}
                     </div>
                     <p className="muted text-sm">{n.message}</p>
                   </div>

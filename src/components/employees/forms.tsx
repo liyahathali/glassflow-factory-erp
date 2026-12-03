@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/toast";
 import { today } from "@/lib/dates";
 import { useFactory } from "@/lib/store";
 import type { Employee, WorkLog } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 const empSchema = z.object({
   employee_code: z.string().trim().min(2, "Required").max(20).regex(/^[A-Za-z0-9-]+$/, "Letters, numbers and dashes only"),
@@ -58,19 +59,19 @@ export function EmployeeForm({ open, employee, onClose }: { open: boolean; emplo
 
   return (
     <Modal open={open} onClose={onClose} title={employee ? "Edit employee" : "Add employee"} wide
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} onClick={submit}>Save</Button></>}>
+      footer={<><Button variant="secondary" onClick={onClose}>{tr("Cancel")}</Button><Button loading={busy} onClick={submit}>{tr("Save")}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Employee ID" error={errors.employee_code}>{(id) => <Input id={id} className="font-mono" value={f.employee_code ?? ""} onChange={(e) => set("employee_code", e.target.value)} />}</Field>
-        <Field label="Full name" error={errors.full_name}>{(id) => <Input id={id} value={f.full_name ?? ""} onChange={(e) => set("full_name", e.target.value)} />}</Field>
-        <Field label="Department" error={errors.department_id}>{(id) => <Select id={id} value={f.department_id ?? ""} onChange={(e) => set("department_id", e.target.value)}><option value="">Select…</option>{data.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select>}</Field>
-        <Field label="Job role" error={errors.job_role}>{(id) => <Input id={id} list="job-roles" value={f.job_role ?? ""} onChange={(e) => set("job_role", e.target.value)} />}</Field>
+        <Field label={tr("Employee ID")} error={errors.employee_code}>{(id) => <Input id={id} className="font-mono" value={f.employee_code ?? ""} onChange={(e) => set("employee_code", e.target.value)} />}</Field>
+        <Field label={tr("Full name")} error={errors.full_name}>{(id) => <Input id={id} value={f.full_name ?? ""} onChange={(e) => set("full_name", e.target.value)} />}</Field>
+        <Field label={tr("Department")} error={errors.department_id}>{(id) => <Select id={id} value={f.department_id ?? ""} onChange={(e) => set("department_id", e.target.value)}><option value="">{tr("Select…")}</option>{data.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select>}</Field>
+        <Field label={tr("Job role")} error={errors.job_role}>{(id) => <Input id={id} list="job-roles" value={f.job_role ?? ""} onChange={(e) => set("job_role", e.target.value)} />}</Field>
         <datalist id="job-roles">{Array.from(new Set(data.employees.map((e) => e.job_role))).map((r) => <option key={r} value={r} />)}</datalist>
-        <Field label="Shift" error={errors.shift_id}>{(id) => <Select id={id} value={f.shift_id ?? ""} onChange={(e) => set("shift_id", e.target.value)}>{data.shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>}</Field>
-        <Field label="Assigned production line">{(id) => <Select id={id} value={f.line_id ?? ""} onChange={(e) => set("line_id", e.target.value)}><option value="">Not line-based</option>{data.lines.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select>}</Field>
-        <Field label="Daily target (units / tasks)" error={errors.daily_target} hint="Performance is measured against this, so different roles are compared fairly">{(id) => <Input id={id} type="number" min={0} value={String(f.daily_target ?? 0)} onChange={(e) => set("daily_target", e.target.value)} />}</Field>
-        <Field label="Phone" error={errors.phone}>{(id) => <Input id={id} type="tel" value={f.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />}</Field>
-        <Field label="Hire date">{(id) => <Input id={id} type="date" value={f.hire_date ?? ""} onChange={(e) => set("hire_date", e.target.value)} />}</Field>
-        <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-cyan-600" checked={!!f.is_active} onChange={(e) => set("is_active", e.target.checked)} /> Active employee</label>
+        <Field label={tr("Shift")} error={errors.shift_id}>{(id) => <Select id={id} value={f.shift_id ?? ""} onChange={(e) => set("shift_id", e.target.value)}>{data.shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>}</Field>
+        <Field label={tr("Assigned production line")}>{(id) => <Select id={id} value={f.line_id ?? ""} onChange={(e) => set("line_id", e.target.value)}><option value="">{tr("Not line-based")}</option>{data.lines.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select>}</Field>
+        <Field label={tr("Daily target (units / tasks)")} error={errors.daily_target} hint={tr("Performance is measured against this, so different roles are compared fairly")}>{(id) => <Input id={id} type="number" min={0} value={String(f.daily_target ?? 0)} onChange={(e) => set("daily_target", e.target.value)} />}</Field>
+        <Field label={tr("Phone")} error={errors.phone}>{(id) => <Input id={id} type="tel" value={f.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />}</Field>
+        <Field label={tr("Hire date")}>{(id) => <Input id={id} type="date" value={f.hire_date ?? ""} onChange={(e) => set("hire_date", e.target.value)} />}</Field>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-cyan-600" checked={!!f.is_active} onChange={(e) => set("is_active", e.target.checked)} /> {tr("Active employee")}</label>
       </div>
     </Modal>
   );
@@ -91,23 +92,23 @@ export function WorkLogForm({ open, employee, date, onClose }: { open: boolean; 
 
   async function submit() {
     const a = Number(f.assigned), c = Number(f.completed), q = Number(f.issues);
-    if (!f.task.trim()) return setErr("Describe the task.");
-    if (![a, c, q].every((n) => Number.isInteger(n) && n >= 0) || f.completed === "") return setErr("Enter whole numbers (0 or more).");
+    if (!f.task.trim()) return setErr(tr("Describe the task."));
+    if (![a, c, q].every((n) => Number.isInteger(n) && n >= 0) || f.completed === "") return setErr(tr("Enter whole numbers (0 or more)."));
     await save("workLogs", { id: existing?.id, employee_id: employee!.id, work_date: date, task: f.task.trim(), assigned_units: a, completed_units: c, quality_issues: q });
-    toast("Work logged");
+    toast(tr("Work logged"));
     onClose();
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={`Daily work · ${employee?.full_name ?? ""}`}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit}>Save</Button></>}>
+    <Modal open={open} onClose={onClose} title={`${tr("Daily work")} · ${employee?.full_name ?? ""}`}
+      footer={<><Button variant="secondary" onClick={onClose}>{tr("Cancel")}</Button><Button onClick={submit}>{tr("Save")}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Task / assignment" className="sm:col-span-3">{(id) => <Input id={id} maxLength={120} value={f.task} onChange={(e) => setF({ ...f, task: e.target.value })} />}</Field>
-        <Field label="Assigned">{(id) => <Input id={id} type="number" min={0} value={f.assigned} onChange={(e) => setF({ ...f, assigned: e.target.value })} />}</Field>
-        <Field label="Completed">{(id) => <Input id={id} type="number" min={0} value={f.completed} onChange={(e) => setF({ ...f, completed: e.target.value })} />}</Field>
-        <Field label="Quality issues">{(id) => <Input id={id} type="number" min={0} value={f.issues} onChange={(e) => setF({ ...f, issues: e.target.value })} />}</Field>
+        <Field label={tr("Task / assignment")} className="sm:col-span-3">{(id) => <Input id={id} maxLength={120} value={f.task} onChange={(e) => setF({ ...f, task: e.target.value })} />}</Field>
+        <Field label={tr("Assigned")}>{(id) => <Input id={id} type="number" min={0} value={f.assigned} onChange={(e) => setF({ ...f, assigned: e.target.value })} />}</Field>
+        <Field label={tr("Completed")}>{(id) => <Input id={id} type="number" min={0} value={f.completed} onChange={(e) => setF({ ...f, completed: e.target.value })} />}</Field>
+        <Field label={tr("Quality issues")}>{(id) => <Input id={id} type="number" min={0} value={f.issues} onChange={(e) => setF({ ...f, issues: e.target.value })} />}</Field>
       </div>
-      {f.assigned && f.completed && Number(f.assigned) > 0 && <p className="muted mt-3 text-sm">Completion: <strong className="kpi-num">{((Number(f.completed) / Number(f.assigned)) * 100).toFixed(1)}%</strong> of assigned work</p>}
+      {f.assigned && f.completed && Number(f.assigned) > 0 && <p className="muted mt-3 text-sm">{tr("Completion:")} <strong className="kpi-num">{((Number(f.completed) / Number(f.assigned)) * 100).toFixed(1)}%</strong> {tr("of assigned work")}</p>}
       {err && <p className="mt-3 text-sm text-rose-500" role="alert">{err}</p>}
     </Modal>
   );

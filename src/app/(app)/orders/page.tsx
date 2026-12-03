@@ -10,6 +10,7 @@ import { fmtNum } from "@/lib/format";
 import { can } from "@/lib/rbac";
 import { useFactory, useLookups } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 const TONE: Record<OrderStatus, "neutral" | "info" | "warning" | "success" | "critical"> = {
   pending: "neutral", in_production: "info", partially_dispatched: "warning", completed: "success", cancelled: "critical",
@@ -41,14 +42,14 @@ export default function OrdersPage() {
 
   async function submit() {
     const qty = Number(f.quantity);
-    if (!f.order_no?.trim() || !f.customer_name?.trim()) return setErr("Order number and customer are required.");
-    if (!Number.isInteger(qty) || qty <= 0) return setErr("Quantity must be a whole number above 0.");
-    if (data.orders.some((o) => o.order_no === f.order_no.trim() && o.id !== (editing as Order)?.id)) return setErr("Order number already exists.");
+    if (!f.order_no?.trim() || !f.customer_name?.trim()) return setErr(tr("Order number and customer are required."));
+    if (!Number.isInteger(qty) || qty <= 0) return setErr(tr("Quantity must be a whole number above 0."));
+    if (data.orders.some((o) => o.order_no === f.order_no.trim() && o.id !== (editing as Order)?.id)) return setErr(tr("Order number already exists."));
     try {
       await save("orders", { id: editing === "new" ? undefined : (editing as Order).id, order_no: f.order_no.trim(), customer_name: f.customer_name.trim(),
         bottle_type_id: f.bottle_type_id, quantity: qty, due_date: f.due_date || null, status: f.status as OrderStatus,
         ...(editing === "new" ? { dispatched_qty: 0 } : {}) });
-      toast("Order saved");
+      toast(tr("Order saved"));
       setEditing(null);
     } catch (e) { setErr(e instanceof Error ? e.message : "Could not save"); }
   }
@@ -60,38 +61,38 @@ export default function OrdersPage() {
     { key: "qty", header: "Ordered", cell: (o) => <span className="kpi-num">{fmtNum(o.quantity)}</span>, sort: (o) => o.quantity, className: "text-right" },
     { key: "prog", header: "Dispatched", cell: (o) => <div className="flex w-40 items-center gap-2"><Progress value={o.dispatched_qty} max={o.quantity} tone="glass" className="h-1.5" /><span className="kpi-num text-xs">{Math.round((o.dispatched_qty / o.quantity) * 100)}%</span></div>, sort: (o) => o.dispatched_qty / o.quantity },
     { key: "due", header: "Due", cell: (o) => <span className={o.due_date && o.due_date < today() && open.includes(o) ? "text-rose-500" : ""}>{o.due_date ? fmtDay(o.due_date) : "—"}</span>, sort: (o) => o.due_date ?? "" },
-    { key: "st", header: "Status", cell: (o) => <Badge tone={TONE[o.status]}>{o.status.replace("_", " ")}</Badge> },
+    { key: "st", header: "Status", cell: (o) => <Badge tone={TONE[o.status]}>{tr(o.status.replace("_", " "))}</Badge> },
   ];
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Customer orders" subtitle="Dispatched quantity updates automatically when a linked truck completes loading"
-        actions={editable && <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing("new")}>New order</Button>} />
+      <PageHeader title={tr("Customer orders")} subtitle={tr("Dispatched quantity updates automatically when a linked truck completes loading")}
+        actions={editable && <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing("new")}>{tr("New order")}</Button>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Open orders" value={open.length} icon={<ClipboardList className="h-4 w-4" />} tone="molten" />
-        <StatCard label="Bottles to dispatch" value={open.reduce((s, o) => s + o.quantity - o.dispatched_qty, 0)} icon={<Truck className="h-4 w-4" />} tone="glass" />
-        <StatCard label="Overdue" value={overdue.length} icon={<Timer className="h-4 w-4" />} tone="rose" />
-        <StatCard label="Completed" value={data.orders.filter((o) => o.status === "completed").length} icon={<PackageCheck className="h-4 w-4" />} tone="emerald" />
+        <StatCard label={tr("Open orders")} value={open.length} icon={<ClipboardList className="h-4 w-4" />} tone="molten" />
+        <StatCard label={tr("Bottles to dispatch")} value={open.reduce((s, o) => s + o.quantity - o.dispatched_qty, 0)} icon={<Truck className="h-4 w-4" />} tone="glass" />
+        <StatCard label={tr("Overdue")} value={overdue.length} icon={<Timer className="h-4 w-4" />} tone="rose" />
+        <StatCard label={tr("Completed")} value={data.orders.filter((o) => o.status === "completed").length} icon={<PackageCheck className="h-4 w-4" />} tone="emerald" />
       </div>
       <Card>
         <DataTable rows={rows} columns={columns} onRowClick={editable ? (o) => setEditing(o) : undefined}
           search={(o) => `${o.order_no} ${o.customer_name} ${lk.bottle.get(o.bottle_type_id)?.name}`}
-          toolbar={<Select aria-label="Order status" className="w-44" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="open">Open orders</option><option value="all">All orders</option>
-            {Object.keys(TONE).map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+          toolbar={<Select aria-label={tr("Order status")} className="w-52" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="open">{tr("Open orders")}</option><option value="all">{tr("All orders")}</option>
+            {Object.keys(TONE).map((s) => <option key={s} value={s}>{tr(s.replace("_", " "))}</option>)}
           </Select>}
-          mobileCard={(o) => <div><div className="flex justify-between"><span className="font-mono text-sm font-medium">{o.order_no}</span><Badge tone={TONE[o.status]}>{o.status.replace("_", " ")}</Badge></div>
+          mobileCard={(o) => <div><div className="flex justify-between"><span className="font-mono text-sm font-medium">{o.order_no}</span><Badge tone={TONE[o.status]}>{tr(o.status.replace("_", " "))}</Badge></div>
             <div className="muted text-xs">{o.customer_name} · due {o.due_date ? fmtDay(o.due_date) : "—"}</div><Progress value={o.dispatched_qty} max={o.quantity} tone="glass" className="mt-2 h-1.5" /></div>} />
       </Card>
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "New order" : "Edit order"}
-        footer={<><Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button><Button onClick={submit}>Save</Button></>}>
+        footer={<><Button variant="secondary" onClick={() => setEditing(null)}>{tr("Cancel")}</Button><Button onClick={submit}>{tr("Save")}</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Order number">{(id) => <Input id={id} className="font-mono" value={f.order_no ?? ""} onChange={(e) => setF({ ...f, order_no: e.target.value })} />}</Field>
-          <Field label="Customer">{(id) => <Input id={id} value={f.customer_name ?? ""} onChange={(e) => setF({ ...f, customer_name: e.target.value })} />}</Field>
-          <Field label="Bottle type">{(id) => <Select id={id} value={f.bottle_type_id ?? ""} onChange={(e) => setF({ ...f, bottle_type_id: e.target.value })}>{data.bottleTypes.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>}</Field>
-          <Field label="Quantity">{(id) => <Input id={id} type="number" min={1} value={f.quantity ?? ""} onChange={(e) => setF({ ...f, quantity: e.target.value })} />}</Field>
-          <Field label="Due date">{(id) => <Input id={id} type="date" value={f.due_date ?? ""} onChange={(e) => setF({ ...f, due_date: e.target.value })} />}</Field>
-          <Field label="Status">{(id) => <Select id={id} value={f.status ?? "pending"} onChange={(e) => setF({ ...f, status: e.target.value })}>{Object.keys(TONE).map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}</Select>}</Field>
+          <Field label={tr("Order number")}>{(id) => <Input id={id} className="font-mono" value={f.order_no ?? ""} onChange={(e) => setF({ ...f, order_no: e.target.value })} />}</Field>
+          <Field label={tr("Customer")}>{(id) => <Input id={id} value={f.customer_name ?? ""} onChange={(e) => setF({ ...f, customer_name: e.target.value })} />}</Field>
+          <Field label={tr("Bottle type")}>{(id) => <Select id={id} value={f.bottle_type_id ?? ""} onChange={(e) => setF({ ...f, bottle_type_id: e.target.value })}>{data.bottleTypes.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>}</Field>
+          <Field label={tr("Quantity")}>{(id) => <Input id={id} type="number" min={1} value={f.quantity ?? ""} onChange={(e) => setF({ ...f, quantity: e.target.value })} />}</Field>
+          <Field label={tr("Due date")}>{(id) => <Input id={id} type="date" value={f.due_date ?? ""} onChange={(e) => setF({ ...f, due_date: e.target.value })} />}</Field>
+          <Field label={tr("Status")}>{(id) => <Select id={id} value={f.status ?? "pending"} onChange={(e) => setF({ ...f, status: e.target.value })}>{Object.keys(TONE).map((s) => <option key={s} value={s}>{tr(s.replace("_", " "))}</option>)}</Select>}</Field>
         </div>
         {err && <p className="mt-3 text-sm text-rose-500" role="alert">{err}</p>}
       </Modal>

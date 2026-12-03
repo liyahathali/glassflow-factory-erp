@@ -6,6 +6,7 @@ import { cn } from "@/lib/format";
 import { THRESHOLDS } from "@/lib/rules";
 import { useFactory, useLookups } from "@/lib/store";
 import type { TruckStatus, TruckTransaction } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 export const STAGES: { status: TruckStatus; label: string; icon: typeof Clock; color: string }[] = [
   { status: "arrived", label: "Arrived", icon: DoorOpen, color: "text-sky-500 bg-sky-500/10 border-sky-500/30" },
@@ -46,7 +47,7 @@ export function TruckPipeline({ txs, onSelect, compact }: { txs: TruckTransactio
                 <div className="relative mb-2 flex items-center gap-2">
                   <span className={cn("relative z-10 grid h-11 w-11 place-items-center rounded-2xl border backdrop-blur", s.color)}><s.icon className="h-5 w-5" /></span>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-medium">{s.label}</div>
+                    <div className="truncate text-xs font-medium">{tr(s.label)}</div>
                     <div className="kpi-num text-lg font-semibold leading-none">{items.length}</div>
                   </div>
                 </div>
@@ -67,8 +68,8 @@ export function TruckPipeline({ txs, onSelect, compact }: { txs: TruckTransactio
                       </motion.button>
                     );
                   })}
-                  {items.length > shown.length && <div className="muted px-1 text-[11px]">+{items.length - shown.length} more</div>}
-                  {items.length === 0 && <div className="rounded-xl border border-dashed border-steel-200 px-2 py-2 text-center text-[11px] text-steel-400 dark:border-white/5">Empty</div>}
+                  {items.length > shown.length && <div className="muted px-1 text-[11px]">{tr("+{n} more", { n: items.length - shown.length })}</div>}
+                  {items.length === 0 && <div className="rounded-xl border border-dashed border-steel-200 px-2 py-2 text-center text-[11px] text-steel-400 dark:border-white/5">{tr("Empty")}</div>}
                 </div>
               </div>
             );

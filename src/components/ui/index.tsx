@@ -6,6 +6,10 @@ import {
   type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/lib/format";
+import { tr } from "@/lib/i18n";
+
+/** Translate plain-string props; leave rich content alone */
+const ts = <T,>(x: T): T => (typeof x === "string" ? (tr(x) as unknown as T) : x);
 
 // ── Card ────────────────────────────────────────────────────────────────
 export function Card({ className, children, title, action, subtitle }: {
@@ -16,8 +20,8 @@ export function Card({ className, children, title, action, subtitle }: {
       {(title || action) && (
         <header className="mb-4 flex items-start justify-between gap-3">
           <div>
-            {title && <h2 className="text-sm font-semibold tracking-tight">{title}</h2>}
-            {subtitle && <p className="muted mt-0.5 text-xs">{subtitle}</p>}
+            {title && <h2 className="text-sm font-semibold tracking-tight">{ts(title)}</h2>}
+            {subtitle && <p className="muted mt-0.5 text-xs">{ts(subtitle)}</p>}
           </div>
           {action}
         </header>
@@ -66,14 +70,14 @@ export function StatCard({ label, value, icon, tone = "glass", format, hint, liv
     >
       <div className={cn("pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br to-transparent blur-xl", TONES[tone])} />
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-steel-500 dark:text-steel-400">{label}</span>
+        <span className="text-xs font-medium text-steel-500 dark:text-steel-400">{ts(label)}</span>
         <span className={cn("grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br to-transparent", TONES[tone])}>{icon}</span>
       </div>
       <div className="mt-2 flex items-baseline gap-2">
         <Counter value={value} format={format} className="text-2xl font-semibold sm:text-[1.7rem]" />
         {live && <StatusDot tone="emerald" pulse />}
       </div>
-      {hint && <div className="muted mt-1 text-xs">{hint}</div>}
+      {hint && <div className="muted mt-1 text-xs">{ts(hint)}</div>}
     </Comp>
   );
 }
@@ -138,9 +142,9 @@ export function Field({ label, error, hint, children, className }: {
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="label">{label}</label>
+      <label htmlFor={id} className="label">{ts(label)}</label>
       {children(id)}
-      {error ? <p className="mt-1 text-xs text-rose-500" role="alert">{error}</p> : hint ? <p className="muted mt-1 text-xs">{hint}</p> : null}
+      {error ? <p className="mt-1 text-xs text-rose-500" role="alert">{ts(error)}</p> : hint ? <p className="muted mt-1 text-xs">{ts(hint)}</p> : null}
     </div>
   );
 }
@@ -183,7 +187,7 @@ export function Gauge({ value, label, size = 132, color = "#06b6d4" }: { value: 
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <Counter value={value} format={(n) => `${n.toFixed(1)}%`} className="text-xl font-semibold" />
-          <div className="muted text-[11px]">{label}</div>
+          <div className="muted text-[11px]">{ts(label)}</div>
         </div>
       </div>
     </div>
@@ -198,8 +202,8 @@ export function EmptyState({ title, text, action, icon }: { title: string; text?
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-steel-100 text-steel-400 dark:bg-white/5">{icon ?? <Inbox className="h-5 w-5" />}</div>
-      <p className="text-sm font-medium">{title}</p>
-      {text && <p className="muted max-w-sm text-xs">{text}</p>}
+      <p className="text-sm font-medium">{ts(title)}</p>
+      {text && <p className="muted max-w-sm text-xs">{ts(text)}</p>}
       {action}
     </div>
   );
@@ -227,8 +231,8 @@ export function Modal({ open, onClose, title, children, footer, wide }: {
             className={cn("card relative flex max-h-[92dvh] w-full flex-col rounded-b-none bg-white dark:bg-steel-900 sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
           >
             <div className="flex items-center justify-between border-b border-steel-200/80 px-5 py-4 dark:border-white/5">
-              <h3 className="text-base font-semibold">{title}</h3>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>
+              <h3 className="text-base font-semibold">{ts(title)}</h3>
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label={tr("Close")}><X className="h-4 w-4" /></Button>
             </div>
             <div className="scrollbar-thin overflow-y-auto px-5 py-4">{children}</div>
             {footer && <div className="flex justify-end gap-2 border-t border-steel-200/80 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-white/5">{footer}</div>}
@@ -250,7 +254,7 @@ export function Tabs<T extends string>({ value, onChange, items, className }: {
         <button key={it.value} role="tab" aria-selected={value === it.value} onClick={() => onChange(it.value)}
           className={cn("relative rounded-lg px-3 py-1.5 text-xs font-medium transition", value === it.value ? "text-white" : "text-steel-500 hover:text-steel-800 dark:hover:text-steel-200")}>
           {value === it.value && <motion.span layoutId={`tab-${group}`} className="absolute inset-0 rounded-lg bg-steel-800 dark:bg-glass-600" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
-          <span className="relative">{it.label}</span>
+          <span className="relative">{ts(it.label)}</span>
         </button>
       ))}
     </div>
@@ -262,8 +266,8 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-        {subtitle && <p className="muted mt-1 text-sm">{subtitle}</p>}
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{ts(title)}</h1>
+        {subtitle && <p className="muted mt-1 text-sm">{ts(subtitle)}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

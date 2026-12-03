@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from "lucide-re
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/format";
 import { EmptyState } from ".";
+import { tr } from "@/lib/i18n";
 
 export interface Column<T> {
   key: string;
@@ -54,7 +55,7 @@ export function DataTable<T extends { id: string }>({
           {search && (
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-steel-400" />
-              <input className="input pl-9" placeholder="Search…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} aria-label="Search" />
+              <input className="input pl-9" placeholder={tr("Search…")} value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} aria-label={tr("Search")} />
             </div>
           )}
           {toolbar}
@@ -62,7 +63,7 @@ export function DataTable<T extends { id: string }>({
       )}
 
       {filtered.length === 0 ? (
-        <EmptyState title={empty} />
+        <EmptyState title={tr(empty)} />
       ) : (
         <>
           {mobileCard && <div className="space-y-2 md:hidden">{slice.map((r) => (
@@ -77,10 +78,10 @@ export function DataTable<T extends { id: string }>({
                       {c.sort ? (
                         <button className="inline-flex items-center gap-1 hover:text-steel-800 dark:hover:text-steel-200"
                           onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === 1 ? -1 : 1 } : { key: c.key, dir: -1 }))}>
-                          {c.header}
+                          {tr(c.header)}
                           {sort?.key === c.key && (sort.dir === 1 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
                         </button>
-                      ) : c.header}
+                      ) : tr(c.header)}
                     </th>
                   ))}
                 </tr>
@@ -98,12 +99,12 @@ export function DataTable<T extends { id: string }>({
             </table>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs text-steel-500">
-            <span>{filtered.length.toLocaleString()} record{filtered.length === 1 ? "" : "s"}</span>
+            <span>{tr(filtered.length === 1 ? "{n} record" : "{n} records", { n: filtered.length.toLocaleString() })}</span>
             {pages > 1 && (
               <div className="flex items-center gap-1">
-                <button className="rounded-lg p-1.5 hover:bg-steel-100 disabled:opacity-40 dark:hover:bg-white/5" disabled={p === 0} onClick={() => setPage(p - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
+                <button className="rounded-lg p-1.5 hover:bg-steel-100 disabled:opacity-40 dark:hover:bg-white/5" disabled={p === 0} onClick={() => setPage(p - 1)} aria-label={tr("Previous page")}><ChevronLeft className="h-4 w-4" /></button>
                 <span className="tabular-nums">{p + 1} / {pages}</span>
-                <button className="rounded-lg p-1.5 hover:bg-steel-100 disabled:opacity-40 dark:hover:bg-white/5" disabled={p >= pages - 1} onClick={() => setPage(p + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
+                <button className="rounded-lg p-1.5 hover:bg-steel-100 disabled:opacity-40 dark:hover:bg-white/5" disabled={p >= pages - 1} onClick={() => setPage(p + 1)} aria-label={tr("Next page")}><ChevronRight className="h-4 w-4" /></button>
               </div>
             )}
           </div>

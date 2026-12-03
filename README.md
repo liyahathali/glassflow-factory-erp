@@ -29,6 +29,7 @@ Next.js 14 · TypeScript · Tailwind CSS · Framer Motion · Recharts · Supabas
 | **Reports** | Daily factory, weekly production, monthly performance, truck movement, employee attendance, department efficiency → **PDF, Excel, CSV** (or print). |
 | **Orders** | Customer orders whose dispatched quantity rolls up automatically when a linked truck finishes loading. |
 | **Roles** | Admin · Manager · Supervisor · Security · Employee — enforced by PostgreSQL Row Level Security. |
+| **Languages** | English and Tamil (தமிழ்) — switch with the EN / தமிழ் button in the top bar; each person's choice is remembered. PDF exports stay in English. |
 
 ### Fair performance scoring
 People are scored against **their own assigned daily target**, not raw unit counts, so a loader moving 6 trucks and an IS operator forming 2,500 bottles are compared fairly:
@@ -201,3 +202,5 @@ All of the above run in GitHub Actions (`.github/workflows/ci.yml`).
 ## License
 
 [MIT](LICENSE) © 2026 liyahathali
+
+Developed by **[liyahathali](https://github.com/liyahathali)**.

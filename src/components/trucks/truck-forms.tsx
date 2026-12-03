@@ -12,6 +12,7 @@ import { can } from "@/lib/rbac";
 import { useFactory, useLookups } from "@/lib/store";
 import type { CargoKind, TruckOperation, TruckTransaction } from "@/lib/types";
 import { STAGES, STATUS_LABEL, STATUS_TONE } from "./pipeline";
+import { tr } from "@/lib/i18n";
 
 const REG = /^[A-Z]{2}[ -]?\d{1,2}[ -]?[A-Z]{0,3}[ -]?\d{1,4}$/i;
 const schema = z.object({
@@ -73,46 +74,46 @@ export function TruckForm({ open, onClose }: { open: boolean; onClose: () => voi
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Register truck arrival" wide
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} onClick={submit}>Register arrival</Button></>}>
+    <Modal open={open} onClose={onClose} title={tr("Register truck arrival")} wide
+      footer={<><Button variant="secondary" onClick={onClose}>{tr("Cancel")}</Button><Button loading={busy} onClick={submit}>{tr("Register arrival")}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Registration number" error={errors.registration_no} hint={known ? "Known truck — history will be linked" : "New trucks are added automatically"}>
-          {(id) => <><Input id={id} list="truck-regs" placeholder="TN 09 AB 1234" className="font-mono uppercase" value={f.registration_no} onChange={(e) => set("registration_no", e.target.value)} />
+        <Field label={tr("Registration number")} error={errors.registration_no} hint={known ? "Known truck — history will be linked" : "New trucks are added automatically"}>
+          {(id) => <><Input id={id} list="truck-regs" placeholder={tr("TN 09 AB 1234")} className="font-mono uppercase" value={f.registration_no} onChange={(e) => set("registration_no", e.target.value)} />
             <datalist id="truck-regs">{data.trucks.map((t) => <option key={t.id} value={t.registration_no} />)}</datalist></>}
         </Field>
-        <Field label="Arrival date & time" error={errors.arrived_at}>{(id) => <Input id={id} type="datetime-local" value={f.arrived_at} onChange={(e) => set("arrived_at", e.target.value)} />}</Field>
-        <Field label="Driver name" error={errors.driver_name}>{(id) => <Input id={id} value={f.driver_name} onChange={(e) => set("driver_name", e.target.value)} autoComplete="off" />}</Field>
-        <Field label="Driver phone" error={errors.driver_phone}>{(id) => <Input id={id} type="tel" inputMode="tel" placeholder="+91 98765 43210" value={f.driver_phone} onChange={(e) => set("driver_phone", e.target.value)} />}</Field>
-        <Field label="Operation">{() => (
+        <Field label={tr("Arrival date & time")} error={errors.arrived_at}>{(id) => <Input id={id} type="datetime-local" value={f.arrived_at} onChange={(e) => set("arrived_at", e.target.value)} />}</Field>
+        <Field label={tr("Driver name")} error={errors.driver_name}>{(id) => <Input id={id} value={f.driver_name} onChange={(e) => set("driver_name", e.target.value)} autoComplete="off" />}</Field>
+        <Field label={tr("Driver phone")} error={errors.driver_phone}>{(id) => <Input id={id} type="tel" inputMode="tel" placeholder="+91 98765 43210" value={f.driver_phone} onChange={(e) => set("driver_phone", e.target.value)} />}</Field>
+        <Field label={tr("Operation")}>{() => (
           <div className="grid grid-cols-2 gap-2">
             {(["loading", "unloading"] as const).map((o) => (
               <button key={o} type="button" onClick={() => { set("operation", o); if (o === "loading") set("cargo", "bottles"); }}
-                className={cn("h-10 rounded-xl border text-sm font-medium capitalize transition", f.operation === o ? "border-glass-500 bg-glass-500/10 text-glass-600 dark:text-glass-400" : "border-steel-200 dark:border-white/10")}>{o}</button>
+                className={cn("h-10 rounded-xl border text-sm font-medium capitalize transition", f.operation === o ? "border-glass-500 bg-glass-500/10 text-glass-600 dark:text-glass-400" : "border-steel-200 dark:border-white/10")}>{tr(o === "loading" ? "Loading" : "Unloading")}</button>
             ))}
           </div>
         )}</Field>
-        <Field label="Cargo">{(id) => (
+        <Field label={tr("Cargo")}>{(id) => (
           <Select id={id} value={f.cargo} onChange={(e) => set("cargo", e.target.value as CargoKind)}>
-            <option value="bottles">Glass bottles</option>
-            {f.operation === "unloading" && <option value="raw_material">Raw material</option>}
-            <option value="other">Other goods</option>
+            <option value="bottles">{tr("Glass bottles")}</option>
+            {f.operation === "unloading" && <option value="raw_material">{tr("Raw material")}</option>}
+            <option value="other">{tr("Other goods")}</option>
           </Select>
         )}</Field>
         {f.cargo === "bottles" ? (
-          <Field label="Bottle type" error={errors.bottle_type_id}>{(id) => (
+          <Field label={tr("Bottle type")} error={errors.bottle_type_id}>{(id) => (
             <Select id={id} value={f.bottle_type_id} onChange={(e) => set("bottle_type_id", e.target.value)}>
-              <option value="">Select…</option>
+              <option value="">{tr("Select…")}</option>
               {data.bottleTypes.filter((b) => b.is_active).map((b) => <option key={b.id} value={b.id}>{b.name} · {b.glass_color}</option>)}
             </Select>
           )}</Field>
         ) : (
-          <Field label="Material / goods" error={errors.material_description}>{(id) => <Input id={id} placeholder="e.g. Silica sand" value={f.material_description} onChange={(e) => set("material_description", e.target.value)} />}</Field>
+          <Field label={tr("Material / goods")} error={errors.material_description}>{(id) => <Input id={id} placeholder={tr("e.g. Silica sand")} value={f.material_description} onChange={(e) => set("material_description", e.target.value)} />}</Field>
         )}
-        <Field label="Quantity (units)" error={errors.quantity}>{(id) => <Input id={id} type="number" inputMode="numeric" min={1} value={f.quantity as number} onChange={(e) => set("quantity", e.target.value as unknown as number)} />}</Field>
+        <Field label={tr("Quantity (units)")} error={errors.quantity}>{(id) => <Input id={id} type="number" inputMode="numeric" min={1} value={f.quantity as number} onChange={(e) => set("quantity", e.target.value as unknown as number)} />}</Field>
         {f.operation === "loading" && (
-          <Field label="Customer order (optional)" className="sm:col-span-2" hint="Completed loading is automatically added to the order's dispatched quantity">{(id) => (
+          <Field label={tr("Customer order (optional)")} className="sm:col-span-2" hint={tr("Completed loading is automatically added to the order's dispatched quantity")}>{(id) => (
             <Select id={id} value={f.order_id} onChange={(e) => set("order_id", e.target.value)}>
-              <option value="">No order linked</option>
+              <option value="">{tr("No order linked")}</option>
               {openOrders.map((o) => <option key={o.id} value={o.id}>{o.order_no} · {o.customer_name} · {fmtNum(o.quantity - o.dispatched_qty)} left</option>)}
             </Select>
           )}</Field>
@@ -123,10 +124,10 @@ export function TruckForm({ open, onClose }: { open: boolean; onClose: () => voi
 }
 
 const NEXT_STEP: Partial<Record<TruckTransaction["status"], { field: keyof TruckTransaction; label: (t: TruckTransaction) => string }>> = {
-  arrived: { field: "gate_in_at", label: () => "Gate in · move to waiting" },
-  waiting: { field: "service_start_at", label: (t) => `Start ${t.operation}` },
-  in_service: { field: "service_end_at", label: (t) => `Complete ${t.operation}` },
-  completed: { field: "exited_at", label: () => "Record exit" },
+  arrived: { field: "gate_in_at", label: () => tr("Gate in · move to waiting") },
+  waiting: { field: "service_start_at", label: (t) => tr(`Start ${t.operation}`) },
+  in_service: { field: "service_end_at", label: (t) => tr(`Complete ${t.operation}`) },
+  completed: { field: "exited_at", label: () => tr("Record exit") },
 };
 
 export function TruckDetail({ tx, onClose }: { tx: TruckTransaction | null; onClose: () => void }) {
@@ -168,14 +169,14 @@ export function TruckDetail({ tx, onClose }: { tx: TruckTransaction | null; onCl
     const order = ["arrived_at", "gate_in_at", "service_start_at", "service_end_at", "exited_at"];
     for (let i = 1; i < order.length; i++) {
       const cur = v[order[i]];
-      if (cur && order.slice(0, i).some((p) => v[p] && v[p]! > cur)) return toast("Times must follow the sequence Arrived → Gate in → Start → Complete → Exit", "error");
+      if (cur && order.slice(0, i).some((p) => v[p] && v[p]! > cur)) return toast(tr("Times must follow the sequence Arrived → Gate in → Start → Complete → Exit"), "error");
       if (cur && i > 1 && !v[order[i - 1]] && order[i] !== "service_start_at") return toast(`Set "${order[i - 1].replace(/_/g, " ")}" first`, "error");
     }
-    if (!v.arrived_at) return toast("Arrival time is required", "error");
+    if (!v.arrived_at) return toast(tr("Arrival time is required"), "error");
     setBusy(true);
     try {
       await save("truckTx", { id: tx.id, ...v, arrived_at: v.arrived_at, notes: notes || null } as Partial<TruckTransaction>);
-      toast("Timeline updated");
+      toast(tr("Timeline updated"));
     } catch (e) { toast(e instanceof Error ? e.message : "Update failed", "error"); } finally { setBusy(false); }
   }
 
@@ -183,8 +184,8 @@ export function TruckDetail({ tx, onClose }: { tx: TruckTransaction | null; onCl
     <Modal open={!!tx} onClose={onClose} title={`${reg} · ${tx.operation}`} wide
       footer={<>
         {can(user?.role, "trucks:delete") && <Button variant="ghost" className="mr-auto text-rose-500" icon={<Trash2 className="h-4 w-4" />}
-          onClick={async () => { if (confirm("Delete this truck transaction? This cannot be undone.")) { await remove("truckTx", tx.id); toast("Deleted"); onClose(); } }}>Delete</Button>}
-        {canUpdate && <Button variant="secondary" loading={busy} onClick={saveTimes}>Save changes</Button>}
+          onClick={async () => { if (confirm(tr("Delete this truck transaction? This cannot be undone."))) { await remove("truckTx", tx.id); toast(tr("Deleted")); onClose(); } }}>{tr("Delete")}</Button>}
+        {canUpdate && <Button variant="secondary" loading={busy} onClick={saveTimes}>{tr("Save changes")}</Button>}
         {canUpdate && step && <Button loading={busy} onClick={advance} icon={<Check className="h-4 w-4" />}>{step.label(tx)}</Button>}
       </>}>
       {/* Stage tracker */}
@@ -202,17 +203,17 @@ export function TruckDetail({ tx, onClose }: { tx: TruckTransaction | null; onCl
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        <Info label="Status"><Badge tone={STATUS_TONE[tx.status]}>{STATUS_LABEL[tx.status]}</Badge></Info>
-        <Info label="Waiting">{fmtDuration(tx.waiting_minutes ?? (["arrived", "waiting"].includes(tx.status) ? minutesSince(tx.arrived_at, now) : null))}</Info>
-        <Info label="Loading / unloading">{fmtDuration(tx.service_minutes)}</Info>
-        <Info label="Total turnaround">{fmtDuration(tx.turnaround_minutes)}</Info>
-        <Info label="Driver">{tx.driver_name}<div className="muted text-xs">{tx.driver_phone}</div></Info>
-        <Info label="Cargo">{tx.cargo === "bottles" ? lk.bottle.get(tx.bottle_type_id ?? "")?.name : tx.material_description ?? tx.cargo}</Info>
-        <Info label="Quantity">{fmtNum(tx.quantity)}</Info>
-        <Info label="Order">{tx.order_id ? lk.order.get(tx.order_id)?.order_no : "—"}</Info>
+        <Info label={tr("Status")}><Badge tone={STATUS_TONE[tx.status]}>{tr(STATUS_LABEL[tx.status])}</Badge></Info>
+        <Info label={tr("Waiting")}>{fmtDuration(tx.waiting_minutes ?? (["arrived", "waiting"].includes(tx.status) ? minutesSince(tx.arrived_at, now) : null))}</Info>
+        <Info label={tr("Loading / unloading")}>{fmtDuration(tx.service_minutes)}</Info>
+        <Info label={tr("Total turnaround")}>{fmtDuration(tx.turnaround_minutes)}</Info>
+        <Info label={tr("Driver")}>{tx.driver_name}<div className="muted text-xs">{tx.driver_phone}</div></Info>
+        <Info label={tr("Cargo")}>{tx.cargo === "bottles" ? lk.bottle.get(tx.bottle_type_id ?? "")?.name : tx.material_description ?? tx.cargo}</Info>
+        <Info label={tr("Quantity")}>{fmtNum(tx.quantity)}</Info>
+        <Info label={tr("Order")}>{tx.order_id ? lk.order.get(tx.order_id)?.order_no : "—"}</Info>
       </div>
 
-      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-steel-500">Timeline</h4>
+      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-steel-500">{tr("Timeline")}</h4>
       <div className="grid gap-3 sm:grid-cols-2">
         {[["arrived_at", "Arrived"], ["gate_in_at", "Gate in (waiting)"], ["service_start_at", `${tx.operation} started`], ["service_end_at", `${tx.operation} completed`], ["exited_at", "Exited"]].map(([k, label]) => (
           <Field key={k} label={label}>{(id) => canUpdate
@@ -220,12 +221,12 @@ export function TruckDetail({ tx, onClose }: { tx: TruckTransaction | null; onCl
             : <div className="input flex items-center">{fmtDateTime((tx as unknown as Record<string, string | null>)[k])}</div>}
           </Field>
         ))}
-        <Field label="Notes" className="sm:col-span-2">{(id) => <Textarea id={id} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={!canUpdate} maxLength={500} />}</Field>
+        <Field label={tr("Notes")} className="sm:col-span-2">{(id) => <Textarea id={id} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={!canUpdate} maxLength={500} />}</Field>
       </div>
     </Modal>
   );
 }
 
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="rounded-xl bg-steel-100/70 p-2.5 dark:bg-white/[0.03]"><div className="muted mb-0.5 text-[11px]">{label}</div><div className="font-medium">{children}</div></div>;
+  return <div className="rounded-xl bg-steel-100/70 p-2.5 dark:bg-white/[0.03]"><div className="muted mb-0.5 text-[11px]">{tr(label)}</div><div className="font-medium">{children}</div></div>;
 }

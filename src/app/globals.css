@@ -39,6 +39,9 @@
   .scrollbar-thin { scrollbar-width: thin; }
 }
 
+.lang-ta h1, .lang-ta h2, .lang-ta h3 { letter-spacing: 0; line-height: 1.35; }
+.lang-ta .tracking-tight { letter-spacing: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

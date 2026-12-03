@@ -19,6 +19,8 @@ import { useMetrics, useSeries } from "@/lib/metrics";
 import { can } from "@/lib/rbac";
 import { useFactory, useLookups } from "@/lib/store";
 import { format } from "date-fns";
+import { ta as taLocale } from "date-fns/locale";
+import { getLang, tr } from "@/lib/i18n";
 
 const SEV_TONE = { info: "info", success: "success", warning: "warning", critical: "critical" } as const;
 
@@ -66,42 +68,42 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title={`${greeting}, ${user?.name.split(" ")[0] ?? ""}`}
-        subtitle={<>{format(now, "EEEE, d MMMM yyyy")} · {currentShift ? <>Shift <strong>{currentShift.name}</strong> running</> : "No shift running"}</>}
+        title={`${tr(greeting)}, ${user?.name.split(" ")[0] ?? ""}`}
+        subtitle={<>{format(now, "EEEE, d MMMM yyyy", { locale: getLang() === "ta" ? taLocale : undefined })} · {currentShift ? <>{tr("Shift")} <strong>{tr(currentShift.name)}</strong> {tr("running")}</> : "No shift running"}</>}
         actions={<>
-          {can(user?.role, "trucks:register") && <Link href="/trucks?new=1"><Button icon={<Plus className="h-4 w-4" />}>Register truck</Button></Link>}
-          {can(user?.role, "production:edit") && <Link href="/production?new=1"><Button variant="secondary" icon={<Factory className="h-4 w-4" />}>Log production</Button></Link>}
+          {can(user?.role, "trucks:register") && <Link href="/trucks?new=1"><Button icon={<Plus className="h-4 w-4" />}>{tr("Register truck")}</Button></Link>}
+          {can(user?.role, "production:edit") && <Link href="/production?new=1"><Button variant="secondary" icon={<Factory className="h-4 w-4" />}>{tr("Log production")}</Button></Link>}
         </>}
       />
 
       {/* KPI grid */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
-        <StatCard label="Bottles made today" value={m.prod.actual} icon={<Factory className="h-4 w-4" />} tone="glass" live hint={`${fmtNum(m.prod.accepted)} accepted`} onClick={() => router.push("/production")} />
-        <StatCard label="Bottles loaded" value={m.trucks.bottlesLoaded} icon={<ArrowUpFromLine className="h-4 w-4" />} tone="emerald" hint={`${m.trucks.loadingTrips} loading trips`} onClick={() => router.push("/trucks")} />
-        <StatCard label="Bottles unloaded" value={m.trucks.bottlesUnloaded} icon={<ArrowDownToLine className="h-4 w-4" />} tone="molten" hint={`${m.trucks.unloadingTrips} unloading trips`} onClick={() => router.push("/trucks")} />
-        <StatCard label="Trucks arrived" value={m.trucks.arrivals} icon={<Truck className="h-4 w-4" />} tone="violet" hint={`avg turnaround ${m.trucks.avgTurnaround ? Math.round(m.trucks.avgTurnaround) + "m" : "—"}`} />
-        <StatCard label="Trucks inside" value={data.truckTx.filter((x) => x.status !== "exited").length} icon={<Warehouse className="h-4 w-4" />} tone="steel" live hint="in yard right now" />
-        <StatCard label="Trucks completed" value={m.trucks.completed} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" hint={`${fmtPct(m.trucks.completionRate, 0)} of arrivals`} />
-        <StatCard label="Employees present" value={m.att.present} icon={<UserCheck className="h-4 w-4" />} tone="glass" hint={`${fmtPct(m.att.rate, 0)} attendance · ${m.att.absent} absent`} onClick={() => router.push("/employees")} />
-        <StatCard label="Currently working" value={working} icon={<Users className="h-4 w-4" />} tone="emerald" live hint="checked in, not out" />
+        <StatCard label={tr("Bottles made today")} value={m.prod.actual} icon={<Factory className="h-4 w-4" />} tone="glass" live hint={tr("{n} accepted", { n: fmtNum(m.prod.accepted) })} onClick={() => router.push("/production")} />
+        <StatCard label={tr("Bottles loaded")} value={m.trucks.bottlesLoaded} icon={<ArrowUpFromLine className="h-4 w-4" />} tone="emerald" hint={tr("{n} loading trips", { n: m.trucks.loadingTrips })} onClick={() => router.push("/trucks")} />
+        <StatCard label={tr("Bottles unloaded")} value={m.trucks.bottlesUnloaded} icon={<ArrowDownToLine className="h-4 w-4" />} tone="molten" hint={tr("{n} unloading trips", { n: m.trucks.unloadingTrips })} onClick={() => router.push("/trucks")} />
+        <StatCard label={tr("Trucks arrived")} value={m.trucks.arrivals} icon={<Truck className="h-4 w-4" />} tone="violet" hint={tr("avg turnaround {n}", { n: m.trucks.avgTurnaround ? Math.round(m.trucks.avgTurnaround) + "m" : "—" })} />
+        <StatCard label={tr("Trucks inside")} value={data.truckTx.filter((x) => x.status !== "exited").length} icon={<Warehouse className="h-4 w-4" />} tone="steel" live hint={tr("in yard right now")} />
+        <StatCard label={tr("Trucks completed")} value={m.trucks.completed} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" hint={tr("{n} of arrivals", { n: fmtPct(m.trucks.completionRate, 0) })} />
+        <StatCard label={tr("Employees present")} value={m.att.present} icon={<UserCheck className="h-4 w-4" />} tone="glass" hint={tr("{r} attendance · {a} absent", { r: fmtPct(m.att.rate, 0), a: m.att.absent })} onClick={() => router.push("/employees")} />
+        <StatCard label={tr("Currently working")} value={working} icon={<Users className="h-4 w-4" />} tone="emerald" live hint={tr("checked in, not out")} />
         <div className="card col-span-2 p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-steel-500"><span>Target vs actual (today)</span><Target className="h-4 w-4 text-glass-500" /></div>
+          <div className="flex items-center justify-between text-xs font-medium text-steel-500"><span>{tr("Target vs actual (today)")}</span><Target className="h-4 w-4 text-glass-500" /></div>
           <div className="mt-2 flex items-baseline gap-2"><span className="kpi-num text-2xl font-semibold">{fmtCompact(m.prod.actual)}</span><span className="muted text-sm">/ {fmtCompact(m.prod.target)}</span></div>
-          <Progress className="mt-3" value={m.prod.actual} max={m.prod.target || 1} tone="auto" label="Target achievement" />
-          <div className="muted mt-1.5 text-xs">{fmtPct(m.prod.efficiency)} of target for shifts started so far</div>
+          <Progress className="mt-3" value={m.prod.actual} max={m.prod.target || 1} tone="auto" label={tr("Target achievement")} />
+          <div className="muted mt-1.5 text-xs">{tr("{n} of target for shifts started so far", { n: fmtPct(m.prod.efficiency) })}</div>
         </div>
-        <StatCard label="Factory efficiency" value={m.eff.overall} format={(n) => `${n.toFixed(1)}%`} icon={<GaugeIcon className="h-4 w-4" />} tone="violet" hint="Availability × Performance × Quality" onClick={() => router.push("/analytics")} />
-        <StatCard label="Rejected / damaged" value={m.prod.rejected} icon={<PackageX className="h-4 w-4" />} tone="rose" hint={`${fmtPct(m.prod.rejectionRate)} rejection rate`} />
-        <StatCard label="Pending orders" value={pendingOrders.length} icon={<ClipboardList className="h-4 w-4" />} tone="molten" hint={`${fmtCompact(pendingOrders.reduce((s, o) => s + o.quantity - o.dispatched_qty, 0))} bottles to dispatch`} onClick={() => router.push("/orders")} />
+        <StatCard label={tr("Factory efficiency")} value={m.eff.overall} format={(n) => `${n.toFixed(1)}%`} icon={<GaugeIcon className="h-4 w-4" />} tone="violet" hint={tr("Availability × Performance × Quality")} onClick={() => router.push("/analytics")} />
+        <StatCard label={tr("Rejected / damaged")} value={m.prod.rejected} icon={<PackageX className="h-4 w-4" />} tone="rose" hint={tr("{n} rejection rate", { n: fmtPct(m.prod.rejectionRate) })} />
+        <StatCard label={tr("Pending orders")} value={pendingOrders.length} icon={<ClipboardList className="h-4 w-4" />} tone="molten" hint={tr("{n} bottles to dispatch", { n: fmtCompact(pendingOrders.reduce((s, o) => s + o.quantity - o.dispatched_qty, 0)) })} onClick={() => router.push("/orders")} />
       </div>
 
       {/* Truck yard */}
-      <Card title="Truck yard · live" subtitle="Arrived → Waiting → Loading/Unloading → Completed → Exited" action={<Link href="/trucks" className="text-xs font-medium text-glass-500 hover:underline">Manage trucks →</Link>}>
+      <Card title={tr("Truck yard · live")} subtitle={tr("Arrived → Waiting → Loading/Unloading → Completed → Exited")} action={<Link href="/trucks" className="text-xs font-medium text-glass-500 hover:underline">{tr("Manage trucks →")}</Link>}>
         <TruckPipeline txs={todaysTrucks} compact onSelect={() => router.push("/trucks")} />
       </Card>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2" title="Production by line · today" subtitle="Target vs actual vs rejected">
+        <Card className="xl:col-span-2" title={tr("Production by line · today")} subtitle={tr("Target vs actual vs rejected")}>
           <ChartBox height={270}>
             <BarChart data={byLine} barGap={4}>
               <CartesianGrid stroke={ct.grid} vertical={false} />
@@ -109,20 +111,20 @@ export default function DashboardPage() {
               <YAxis tick={ct.tick} axisLine={false} tickLine={false} tickFormatter={fmtCompact} width={44} />
               <Tooltip {...ct.tooltip} formatter={(v: number) => fmtNum(v)} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="target" name="Target" fill={SERIES[5]} radius={[6, 6, 0, 0]} opacity={0.5} />
-              <Bar dataKey="actual" name="Actual" fill={SERIES[0]} radius={[6, 6, 0, 0]} />
-              <Bar dataKey="rejected" name="Rejected" fill={SERIES[4]} radius={[6, 6, 0, 0]} />
+              <Bar dataKey="target" name={tr("Target")} fill={SERIES[5]} radius={[6, 6, 0, 0]} opacity={0.5} />
+              <Bar dataKey="actual" name={tr("Actual")} fill={SERIES[0]} radius={[6, 6, 0, 0]} />
+              <Bar dataKey="rejected" name={tr("Rejected")} fill={SERIES[4]} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ChartBox>
         </Card>
-        <Card title="Factory effectiveness · today" subtitle="OEE-style score">
+        <Card title={tr("Factory effectiveness · today")} subtitle={tr("OEE-style score")}>
           <div className="flex flex-col items-center gap-4">
-            <Gauge value={m.eff.overall} label="Effectiveness" size={150} color="#8b5cf6" />
+            <Gauge value={m.eff.overall} label={tr("Effectiveness")} size={150} color="#8b5cf6" />
             <div className="grid w-full grid-cols-3 gap-2 text-center">
               {[["Availability", m.eff.availability, "#06b6d4"], ["Performance", m.eff.performance, "#f59e0b"], ["Quality", m.eff.quality, "#10b981"]].map(([l, v, c]) => (
                 <div key={l as string} className="rounded-xl bg-steel-100/70 p-2 dark:bg-white/[0.03]">
                   <div className="kpi-num text-sm font-semibold" style={{ color: c as string }}>{(v as number).toFixed(1)}%</div>
-                  <div className="muted text-[10px]">{l as string}</div>
+                  <div className="muted text-[10px]">{tr(l as string)}</div>
                 </div>
               ))}
             </div>
@@ -131,7 +133,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2" title="Last 7 completed days" subtitle="Manufactured vs target">
+        <Card className="xl:col-span-2" title={tr("Last 7 completed days")} subtitle={tr("Manufactured vs target")}>
           <ChartBox height={240}>
             <AreaChart data={week.map((d) => ({ ...d, label: fmtDay(d.key) }))}>
               <defs>
@@ -141,19 +143,19 @@ export default function DashboardPage() {
               <XAxis dataKey="label" tick={ct.tick} axisLine={false} tickLine={false} />
               <YAxis tick={ct.tick} axisLine={false} tickLine={false} tickFormatter={fmtCompact} width={44} />
               <Tooltip {...ct.tooltip} formatter={(v: number) => fmtNum(v)} />
-              <Area type="monotone" dataKey="target" name="Target" stroke={SERIES[5]} strokeDasharray="5 4" fill="none" />
-              <Area type="monotone" dataKey="actual" name="Actual" stroke={SERIES[0]} strokeWidth={2} fill="url(#gActual)" />
+              <Area type="monotone" dataKey="target" name={tr("Target")} stroke={SERIES[5]} strokeDasharray="5 4" fill="none" />
+              <Area type="monotone" dataKey="actual" name={tr("Actual")} stroke={SERIES[0]} strokeWidth={2} fill="url(#gActual)" />
             </AreaChart>
           </ChartBox>
         </Card>
-        <Card title="Latest alerts" action={<Link href="/notifications" className="text-xs font-medium text-glass-500 hover:underline">View all →</Link>}>
-          {alerts.length === 0 ? <p className="muted py-8 text-center text-sm">All clear — no alerts.</p> : (
+        <Card title={tr("Latest alerts")} action={<Link href="/notifications" className="text-xs font-medium text-glass-500 hover:underline">{tr("View all →")}</Link>}>
+          {alerts.length === 0 ? <p className="muted py-8 text-center text-sm">{tr("All clear — no alerts.")}</p> : (
             <ul className="space-y-2">
               {alerts.map((a) => (
                 <li key={a.id} className="flex gap-3 rounded-xl p-2 hover:bg-steel-100/60 dark:hover:bg-white/[0.03]">
                   <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${a.severity === "critical" ? "text-rose-500" : a.severity === "warning" ? "text-amber-500" : a.severity === "success" ? "text-emerald-500" : "text-sky-500"}`} />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2"><span className="truncate text-sm font-medium">{a.title}</span>{!a.read && <Badge tone={SEV_TONE[a.severity]}>new</Badge>}</div>
+                    <div className="flex items-center gap-2"><span className="truncate text-sm font-medium">{tr(a.title)}</span>{!a.read && <Badge tone={SEV_TONE[a.severity]}>{tr("new")}</Badge>}</div>
                     <p className="muted line-clamp-2 text-xs">{a.message}</p>
                   </div>
                 </li>
@@ -164,8 +166,8 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Rejections by line · today">
-          {m.prod.rejected === 0 ? <p className="muted py-10 text-center text-sm">No rejections recorded today.</p> : (
+        <Card title={tr("Rejections by line · today")}>
+          {m.prod.rejected === 0 ? <p className="muted py-10 text-center text-sm">{tr("No rejections recorded today.")}</p> : (
             <ChartBox height={220}>
               <PieChart>
                 <Pie data={byLine.filter((l) => l.rejected > 0)} dataKey="rejected" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={3} stroke="none">
@@ -177,7 +179,7 @@ export default function DashboardPage() {
             </ChartBox>
           )}
         </Card>
-        <Card title="Line performance · today">
+        <Card title={tr("Line performance · today")}>
           <ul className="space-y-4">
             {byLine.map((l) => (
               <li key={l.name}>

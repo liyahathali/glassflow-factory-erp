@@ -1,5 +1,6 @@
 "use client";
 import { useId } from "react";
+import { tr } from "@/lib/i18n";
 
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   const gid = `gf-${useId().replace(/:/g, "")}`;
@@ -25,7 +26,7 @@ export function Logo({ compact }: { compact?: boolean }) {
       {!compact && (
         <div className="leading-tight">
           <div className="text-sm font-semibold tracking-tight">GlassFlow</div>
-          <div className="text-[10px] uppercase tracking-[0.14em] text-steel-500">Factory ERP</div>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-steel-500">{tr("Factory ERP")}</div>
         </div>
       )}
     </div>

@@ -10,6 +10,7 @@ import { ROLE_DESCRIPTION, ROLE_LABEL } from "@/lib/rbac";
 import { useFactory } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import type { Role } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 interface Profile {
   id: string;
@@ -61,11 +62,11 @@ export default function UsersPage() {
   if (mode === "demo") {
     return (
       <div className="space-y-5">
-        <PageHeader title="Users & access" subtitle="Who can sign in and what each person can do" />
-        <Card title="Demo accounts" subtitle="In live mode this page lists everyone who has created an account, and you assign their role here.">
+        <PageHeader title={tr("Users & access")} subtitle={tr("Who can sign in and what each person can do")} />
+        <Card title={tr("Demo accounts")} subtitle={tr("In live mode this page lists everyone who has created an account, and you assign their role here.")}>
           <ul className="space-y-2">{DEMO_ACCOUNTS.map((a) => (
             <li key={a.id} className="flex items-center justify-between rounded-xl bg-steel-100/70 px-3 py-2 dark:bg-white/[0.03]">
-              <span className="text-sm">{a.name}</span><Badge tone="glass">{ROLE_LABEL[a.role]}</Badge>
+              <span className="text-sm">{a.name}</span><Badge tone="glass">{tr(ROLE_LABEL[a.role])}</Badge>
             </li>
           ))}</ul>
         </Card>
@@ -77,20 +78,20 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Users & access"
-        subtitle="People create an account from the login page. Give each person a role and link them to their employee record."
-        actions={<Button variant="secondary" icon={<RefreshCw className="h-4 w-4" />} onClick={() => void load()}>Refresh</Button>} />
+      <PageHeader title={tr("Users & access")}
+        subtitle={tr("People create an account from the login page. Give each person a role and link them to their employee record.")}
+        actions={<Button variant="secondary" icon={<RefreshCw className="h-4 w-4" />} onClick={() => void load()}>{tr("Refresh")}</Button>} />
 
       <div className="flex flex-wrap gap-2">
-        {([["all", `Everyone (${rows?.length ?? 0})`], ["pending", `Waiting for a role (${pending})`], ["inactive", "Access off"]] as const).map(([k, l]) => (
+        {([["all", tr("Everyone ({n})", { n: rows?.length ?? 0 })], ["pending", tr("Waiting for a role ({n})", { n: pending })], ["inactive", "Access off"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setFilter(k)}
             className={cn("rounded-full px-3 py-1.5 text-xs font-medium transition", filter === k ? "bg-glass-600 text-white" : "bg-steel-100 text-steel-600 hover:bg-steel-200 dark:bg-white/5 dark:text-steel-300")}>{l}</button>
         ))}
       </div>
 
       <Card>
-        {!rows ? <p className="muted py-8 text-center text-sm">Loading…</p> : shown.length === 0 ? (
-          <EmptyState icon={<UserCog className="h-5 w-5" />} title="No one here yet" text="Share the app link. New people choose “Create account” on the login page and appear here." />
+        {!rows ? <p className="muted py-8 text-center text-sm">{tr("Loading…")}</p> : shown.length === 0 ? (
+          <EmptyState icon={<UserCog className="h-5 w-5" />} title={tr("No one here yet")} text={tr("Share the app link. New people choose “Create account” on the login page and appear here.")} />
         ) : (
           <ul className="divide-y divide-steel-100 dark:divide-white/[0.04]">
             {shown.map((p) => {
@@ -100,22 +101,22 @@ export default function UsersPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-medium">{p.full_name ?? p.email}</span>
-                      {me && <Badge tone="glass">you</Badge>}
-                      {isPending(p) && <Badge tone="warning">needs a role</Badge>}
-                      {!p.is_active && <Badge tone="critical">access off</Badge>}
+                      {me && <Badge tone="glass">{tr("you")}</Badge>}
+                      {isPending(p) && <Badge tone="warning">{tr("needs a role")}</Badge>}
+                      {!p.is_active && <Badge tone="critical">{tr("access off")}</Badge>}
                     </div>
                     <div className="muted truncate text-xs">{p.email} · joined {fmtDateTime(p.created_at)}</div>
                   </div>
                   <div>
                     <Select aria-label={`Role for ${p.full_name ?? p.email}`} value={p.role} disabled={busy === p.id || me}
-                      onChange={(e) => update(p, { role: e.target.value as Role }, `${p.full_name ?? p.email} is now ${ROLE_LABEL[e.target.value as Role]}`)}>
-                      {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                      onChange={(e) => update(p, { role: e.target.value as Role }, tr("{name} is now {role}", { name: p.full_name ?? p.email ?? "", role: tr(ROLE_LABEL[e.target.value as Role]) }))}>
+                      {ROLES.map((r) => <option key={r} value={r}>{tr(ROLE_LABEL[r])}</option>)}
                     </Select>
-                    <p className="muted mt-1 text-[11px]">{ROLE_DESCRIPTION[p.role]}</p>
+                    <p className="muted mt-1 text-[11px]">{tr(ROLE_DESCRIPTION[p.role])}</p>
                   </div>
                   <Select aria-label={`Employee record for ${p.full_name ?? p.email}`} value={p.employee_id ?? ""} disabled={busy === p.id}
                     onChange={(e) => update(p, { employee_id: e.target.value || null }, "Employee record linked")}>
-                    <option value="">No employee record</option>
+                    <option value="">{tr("No employee record")}</option>
                     {data.employees.filter((x) => x.id === p.employee_id || !linked.has(x.id)).map((x) => (
                       <option key={x.id} value={x.id}>{x.employee_code} · {x.full_name}</option>
                     ))}
@@ -123,7 +124,7 @@ export default function UsersPage() {
                   <Button size="sm" variant={p.is_active ? "ghost" : "secondary"} disabled={me} loading={busy === p.id}
                     className={p.is_active ? "text-rose-500" : ""}
                     onClick={() => {
-                      if (p.is_active && !confirm(`Switch off access for ${p.full_name ?? p.email}? They will be signed out and see nothing until you switch it back on.`)) return;
+                      if (p.is_active && !confirm(tr("Switch off access for {name}? They will be signed out and see nothing until you switch it back on.", { name: p.full_name ?? p.email ?? "" }))) return;
                       void update(p, { is_active: !p.is_active }, p.is_active ? "Access switched off" : "Access switched on");
                     }}>
                     {p.is_active ? "Switch off access" : "Switch on access"}
@@ -134,7 +135,7 @@ export default function UsersPage() {
           </ul>
         )}
       </Card>
-      <p className="muted flex items-center gap-1.5 text-xs"><ShieldCheck className="h-3.5 w-3.5" /> The database enforces these roles. You can&apos;t remove your own admin access, so the factory is never locked out.</p>
+      <p className="muted flex items-center gap-1.5 text-xs"><ShieldCheck className="h-3.5 w-3.5" /> {tr("The database enforces these roles. You can’t remove your own admin access, so the factory is never locked out.")}</p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import type { ReportDoc } from "./export";
 import { fmtNum, fmtPct } from "./format";
 import { THRESHOLDS } from "./rules";
 import type { Dataset } from "./types";
+import { tr } from "./i18n";
 
 export type ReportKind = "daily" | "weekly-production" | "monthly-performance" | "trucks" | "attendance" | "department";
 
@@ -34,46 +35,46 @@ export function buildReport(kind: ReportKind, d: Dataset, range: DateRange, depa
   const downMin = down.reduce((s, x) => s + downtimeMinutes(x, now), 0);
   const eff = factoryEffectiveness(prod, downMin, plannedMinutes(d, daysInRange(range)));
   const period = range.from === range.to ? fmtDay(range.from) : `${fmtDay(range.from)} – ${fmtDay(range.to)}`;
-  const deptName = department === "all" ? "All departments" : dept.get(department)?.name ?? "";
+  const deptName = department === "all" ? tr("All departments") : dept.get(department)?.name ?? "";
   const isDemo = [...production, ...tx, ...att].some((r) => r.is_demo);
   const meta = REPORTS.find((r) => r.kind === kind)!;
-  const base = { title: meta.title, subtitle: `${period} · ${deptName}`, isDemo };
+  const base = { title: tr(meta.title), subtitle: `${period} · ${deptName}`, isDemo };
 
   const prodSummary = [
-    { label: "Target", value: fmtNum(prod.target) }, { label: "Manufactured", value: fmtNum(prod.actual) },
-    { label: "Rejected", value: `${fmtNum(prod.rejected)} (${fmtPct(prod.rejectionRate)})` }, { label: "Accepted", value: fmtNum(prod.accepted) },
-    { label: "Production efficiency", value: fmtPct(prod.efficiency) },
+    { label: tr("Target"), value: fmtNum(prod.target) }, { label: tr("Manufactured"), value: fmtNum(prod.actual) },
+    { label: tr("Rejected"), value: `${fmtNum(prod.rejected)} (${fmtPct(prod.rejectionRate)})` }, { label: tr("Accepted"), value: fmtNum(prod.accepted) },
+    { label: tr("Production efficiency"), value: fmtPct(prod.efficiency) },
   ];
   const productionTable = {
-    title: "Production runs",
+    title: tr("Production runs"),
     rows: [...production].sort((a, b) => a.production_date.localeCompare(b.production_date)),
     columns: [
-      { header: "Date", value: (r: typeof production[number]) => r.production_date },
-      { header: "Line", value: (r: typeof production[number]) => line.get(r.line_id)?.code },
-      { header: "Shift", value: (r: typeof production[number]) => shift.get(r.shift_id)?.name },
-      { header: "Bottle model", value: (r: typeof production[number]) => bottle.get(r.bottle_type_id)?.name },
-      { header: "Target", value: (r: typeof production[number]) => r.target_qty },
-      { header: "Actual", value: (r: typeof production[number]) => r.actual_qty },
-      { header: "Rejected", value: (r: typeof production[number]) => r.rejected_qty },
-      { header: "Accepted", value: (r: typeof production[number]) => r.accepted_qty },
-      { header: "Efficiency %", value: (r: typeof production[number]) => r.efficiency_pct },
+      { header: tr("Date"), value: (r: typeof production[number]) => r.production_date },
+      { header: tr("Line"), value: (r: typeof production[number]) => line.get(r.line_id)?.code },
+      { header: tr("Shift"), value: (r: typeof production[number]) => shift.get(r.shift_id)?.name },
+      { header: tr("Bottle model"), value: (r: typeof production[number]) => bottle.get(r.bottle_type_id)?.name },
+      { header: tr("Target"), value: (r: typeof production[number]) => r.target_qty },
+      { header: tr("Actual"), value: (r: typeof production[number]) => r.actual_qty },
+      { header: tr("Rejected"), value: (r: typeof production[number]) => r.rejected_qty },
+      { header: tr("Accepted"), value: (r: typeof production[number]) => r.accepted_qty },
+      { header: tr("Efficiency %"), value: (r: typeof production[number]) => r.efficiency_pct },
     ],
   };
   const truckTable = {
-    title: "Truck movements",
+    title: tr("Truck movements"),
     rows: [...tx].sort((a, b) => a.arrived_at.localeCompare(b.arrived_at)),
     columns: [
-      { header: "Truck", value: (t: typeof tx[number]) => truck.get(t.truck_id)?.registration_no },
-      { header: "Driver", value: (t: typeof tx[number]) => t.driver_name },
-      { header: "Phone", value: (t: typeof tx[number]) => t.driver_phone },
-      { header: "Operation", value: (t: typeof tx[number]) => t.operation },
-      { header: "Cargo", value: (t: typeof tx[number]) => (t.cargo === "bottles" ? bottle.get(t.bottle_type_id ?? "")?.name : t.material_description ?? t.cargo) },
-      { header: "Quantity", value: (t: typeof tx[number]) => t.quantity },
-      { header: "Arrived", value: (t: typeof tx[number]) => fmtDateTime(t.arrived_at) },
-      { header: "Exited", value: (t: typeof tx[number]) => fmtDateTime(t.exited_at) },
-      { header: "Waiting (min)", value: (t: typeof tx[number]) => t.waiting_minutes },
-      { header: "Turnaround (min)", value: (t: typeof tx[number]) => t.turnaround_minutes },
-      { header: "Status", value: (t: typeof tx[number]) => t.status },
+      { header: tr("Truck"), value: (t: typeof tx[number]) => truck.get(t.truck_id)?.registration_no },
+      { header: tr("Driver"), value: (t: typeof tx[number]) => t.driver_name },
+      { header: tr("Phone"), value: (t: typeof tx[number]) => t.driver_phone },
+      { header: tr("Operation"), value: (t: typeof tx[number]) => t.operation },
+      { header: tr("Cargo"), value: (t: typeof tx[number]) => (t.cargo === "bottles" ? bottle.get(t.bottle_type_id ?? "")?.name : t.material_description ?? t.cargo) },
+      { header: tr("Quantity"), value: (t: typeof tx[number]) => t.quantity },
+      { header: tr("Arrived"), value: (t: typeof tx[number]) => fmtDateTime(t.arrived_at) },
+      { header: tr("Exited"), value: (t: typeof tx[number]) => fmtDateTime(t.exited_at) },
+      { header: tr("Waiting (min)"), value: (t: typeof tx[number]) => t.waiting_minutes },
+      { header: tr("Turnaround (min)"), value: (t: typeof tx[number]) => t.turnaround_minutes },
+      { header: tr("Status"), value: (t: typeof tx[number]) => t.status },
     ],
   };
 
@@ -96,11 +97,11 @@ export function buildReport(kind: ReportKind, d: Dataset, range: DateRange, depa
     return {
       title, rows,
       columns: [
-        { header: "Period", value: (r: R) => r.k }, { header: "Target", value: (r: R) => r.p.target }, { header: "Actual", value: (r: R) => r.p.actual },
-        { header: "Accepted", value: (r: R) => r.p.accepted }, { header: "Rejection %", value: (r: R) => r.p.rejectionRate },
-        { header: "Efficiency %", value: (r: R) => r.p.efficiency }, { header: "Downtime (min)", value: (r: R) => Math.round(r.dm) },
-        { header: "Effectiveness %", value: (r: R) => r.e.overall }, { header: "Productivity %", value: (r: R) => Math.round(r.prodty * 10) / 10 },
-        { header: "Attendance %", value: (r: R) => r.a.rate },
+        { header: tr("Period"), value: (r: R) => r.k }, { header: tr("Target"), value: (r: R) => r.p.target }, { header: tr("Actual"), value: (r: R) => r.p.actual },
+        { header: tr("Accepted"), value: (r: R) => r.p.accepted }, { header: tr("Rejection %"), value: (r: R) => r.p.rejectionRate },
+        { header: tr("Efficiency %"), value: (r: R) => r.p.efficiency }, { header: tr("Downtime (min)"), value: (r: R) => Math.round(r.dm) },
+        { header: tr("Effectiveness %"), value: (r: R) => r.e.overall }, { header: tr("Productivity %"), value: (r: R) => Math.round(r.prodty * 10) / 10 },
+        { header: tr("Attendance %"), value: (r: R) => r.a.rate },
       ],
     };
   };
@@ -108,57 +109,57 @@ export function buildReport(kind: ReportKind, d: Dataset, range: DateRange, depa
   switch (kind) {
     case "daily":
       return { ...base, summary: [
-        ...prodSummary, { label: "Factory effectiveness", value: fmtPct(eff.overall) },
-        { label: "Trucks arrived / completed", value: `${trucks.arrivals} / ${trucks.completed}` },
-        { label: "Bottles loaded / unloaded", value: `${fmtNum(trucks.bottlesLoaded)} / ${fmtNum(trucks.bottlesUnloaded)}` },
-        { label: "Avg truck turnaround", value: fmtDuration(trucks.avgTurnaround) },
-        { label: "Employees present", value: `${attS.present} (${fmtPct(attS.rate)})` }, { label: "Overtime hours", value: attS.overtimeHours.toFixed(1) },
-        { label: "Machine downtime", value: fmtDuration(downMin) },
+        ...prodSummary, { label: tr("Factory effectiveness"), value: fmtPct(eff.overall) },
+        { label: tr("Trucks arrived / completed"), value: `${trucks.arrivals} / ${trucks.completed}` },
+        { label: tr("Bottles loaded / unloaded"), value: `${fmtNum(trucks.bottlesLoaded)} / ${fmtNum(trucks.bottlesUnloaded)}` },
+        { label: tr("Avg truck turnaround"), value: fmtDuration(trucks.avgTurnaround) },
+        { label: tr("Employees present"), value: `${attS.present} (${fmtPct(attS.rate)})` }, { label: tr("Overtime hours"), value: attS.overtimeHours.toFixed(1) },
+        { label: tr("Machine downtime"), value: fmtDuration(downMin) },
       ], tables: [productionTable, truckTable, {
-        title: "Machine downtime", rows: down,
+        title: tr("Machine downtime"), rows: down,
         columns: [
-          { header: "Machine", value: (x: typeof down[number]) => machine.get(x.machine_id)?.name },
-          { header: "Stopped", value: (x: typeof down[number]) => fmtDateTime(x.started_at) },
-          { header: "Restarted", value: (x: typeof down[number]) => fmtDateTime(x.ended_at) },
-          { header: "Minutes", value: (x: typeof down[number]) => Math.round(downtimeMinutes(x, now)) },
-          { header: "Type", value: (x: typeof down[number]) => x.kind }, { header: "Reason", value: (x: typeof down[number]) => x.reason },
+          { header: tr("Machine"), value: (x: typeof down[number]) => machine.get(x.machine_id)?.name },
+          { header: tr("Stopped"), value: (x: typeof down[number]) => fmtDateTime(x.started_at) },
+          { header: tr("Restarted"), value: (x: typeof down[number]) => fmtDateTime(x.ended_at) },
+          { header: tr("Minutes"), value: (x: typeof down[number]) => Math.round(downtimeMinutes(x, now)) },
+          { header: tr("Type"), value: (x: typeof down[number]) => x.kind }, { header: tr("Reason"), value: (x: typeof down[number]) => x.reason },
         ],
       }] };
     case "weekly-production": {
       const byLine = Array.from(groupBy(production, (p) => p.line_id)).map(([id, rs]) => ({ id, name: line.get(id)?.name ?? "", ...productionSummary(rs) }));
       type L = typeof byLine[number];
       return { ...base, summary: prodSummary, tables: [bucketed(weekKey, "By week (week starting)"), {
-        title: "By production line", rows: byLine,
-        columns: [{ header: "Line", value: (r: L) => r.name }, { header: "Target", value: (r: L) => r.target }, { header: "Actual", value: (r: L) => r.actual },
-          { header: "Accepted", value: (r: L) => r.accepted }, { header: "Rejection %", value: (r: L) => r.rejectionRate }, { header: "Efficiency %", value: (r: L) => r.efficiency }],
+        title: tr("By production line"), rows: byLine,
+        columns: [{ header: tr("Line"), value: (r: L) => r.name }, { header: tr("Target"), value: (r: L) => r.target }, { header: tr("Actual"), value: (r: L) => r.actual },
+          { header: tr("Accepted"), value: (r: L) => r.accepted }, { header: tr("Rejection %"), value: (r: L) => r.rejectionRate }, { header: tr("Efficiency %"), value: (r: L) => r.efficiency }],
       }, productionTable] };
     }
     case "monthly-performance":
-      return { ...base, summary: [...prodSummary, { label: "Availability", value: fmtPct(eff.availability) }, { label: "Performance", value: fmtPct(eff.performance) },
-        { label: "Quality", value: fmtPct(eff.quality) }, { label: "Factory effectiveness", value: fmtPct(eff.overall) },
-        { label: "Loading efficiency (SLA)", value: fmtPct(trucks.slaCompliance) }, { label: "Attendance rate", value: fmtPct(attS.rate) }],
+      return { ...base, summary: [...prodSummary, { label: tr("Availability"), value: fmtPct(eff.availability) }, { label: tr("Performance"), value: fmtPct(eff.performance) },
+        { label: tr("Quality"), value: fmtPct(eff.quality) }, { label: tr("Factory effectiveness"), value: fmtPct(eff.overall) },
+        { label: tr("Loading efficiency (SLA)"), value: fmtPct(trucks.slaCompliance) }, { label: tr("Attendance rate"), value: fmtPct(attS.rate) }],
         tables: [bucketed(monthKey, "By month"), bucketed((x) => x, "By day")] };
     case "trucks":
       return { ...base, summary: [
-        { label: "Trucks arrived", value: String(trucks.arrivals) }, { label: "Completed", value: String(trucks.completed) },
-        { label: "Loading / unloading trips", value: `${trucks.loadingTrips} / ${trucks.unloadingTrips}` },
-        { label: "Bottles loaded", value: fmtNum(trucks.bottlesLoaded) }, { label: "Bottles unloaded", value: fmtNum(trucks.bottlesUnloaded) },
-        { label: "Total transported", value: fmtNum(trucks.totalTransported) }, { label: "Avg waiting", value: fmtDuration(trucks.avgWait) },
-        { label: "Avg turnaround", value: fmtDuration(trucks.avgTurnaround) }, { label: `Within ${THRESHOLDS.truckSlaMinutes}-min SLA`, value: fmtPct(trucks.slaCompliance) },
+        { label: tr("Trucks arrived"), value: String(trucks.arrivals) }, { label: tr("Completed"), value: String(trucks.completed) },
+        { label: tr("Loading / unloading trips"), value: `${trucks.loadingTrips} / ${trucks.unloadingTrips}` },
+        { label: tr("Bottles loaded"), value: fmtNum(trucks.bottlesLoaded) }, { label: tr("Bottles unloaded"), value: fmtNum(trucks.bottlesUnloaded) },
+        { label: tr("Total transported"), value: fmtNum(trucks.totalTransported) }, { label: tr("Avg waiting"), value: fmtDuration(trucks.avgWait) },
+        { label: tr("Avg turnaround"), value: fmtDuration(trucks.avgTurnaround) }, { label: `Within ${THRESHOLDS.truckSlaMinutes}-min SLA`, value: fmtPct(trucks.slaCompliance) },
       ], tables: [truckTable] };
     case "attendance": {
       const rows = Array.from(groupBy(att, (a) => a.employee_id)).map(([id, as]) => ({ id, e: emp.get(id)!, s: attendanceSummary(as) })).filter((r) => r.e)
         .sort((a, b) => a.e.full_name.localeCompare(b.e.full_name));
       type A = typeof rows[number];
       return { ...base, summary: [
-        { label: "Attendance rate", value: fmtPct(attS.rate) }, { label: "Present", value: String(attS.present) }, { label: "Late", value: String(attS.late) },
-        { label: "Absent", value: String(attS.absent) }, { label: "On leave", value: String(attS.leave) },
-        { label: "Hours worked", value: attS.workedHours.toFixed(1) }, { label: "Overtime hours", value: attS.overtimeHours.toFixed(1) },
-      ], tables: [{ title: "By employee", rows, columns: [
-        { header: "ID", value: (r: A) => r.e.employee_code }, { header: "Name", value: (r: A) => r.e.full_name },
-        { header: "Department", value: (r: A) => dept.get(r.e.department_id ?? "")?.name }, { header: "Present", value: (r: A) => r.s.present },
-        { header: "Late", value: (r: A) => r.s.late }, { header: "Absent", value: (r: A) => r.s.absent }, { header: "Leave", value: (r: A) => r.s.leave },
-        { header: "Attendance %", value: (r: A) => r.s.rate }, { header: "Hours", value: (r: A) => r.s.workedHours }, { header: "Overtime", value: (r: A) => r.s.overtimeHours },
+        { label: tr("Attendance rate"), value: fmtPct(attS.rate) }, { label: tr("Present"), value: String(attS.present) }, { label: tr("Late"), value: String(attS.late) },
+        { label: tr("Absent"), value: String(attS.absent) }, { label: tr("On leave"), value: String(attS.leave) },
+        { label: tr("Hours worked"), value: attS.workedHours.toFixed(1) }, { label: tr("Overtime hours"), value: attS.overtimeHours.toFixed(1) },
+      ], tables: [{ title: tr("By employee"), rows, columns: [
+        { header: tr("ID"), value: (r: A) => r.e.employee_code }, { header: tr("Name"), value: (r: A) => r.e.full_name },
+        { header: tr("Department"), value: (r: A) => dept.get(r.e.department_id ?? "")?.name }, { header: tr("Present"), value: (r: A) => r.s.present },
+        { header: tr("Late"), value: (r: A) => r.s.late }, { header: tr("Absent"), value: (r: A) => r.s.absent }, { header: tr("Leave"), value: (r: A) => r.s.leave },
+        { header: tr("Attendance %"), value: (r: A) => r.s.rate }, { header: tr("Hours"), value: (r: A) => r.s.workedHours }, { header: tr("Overtime"), value: (r: A) => r.s.overtimeHours },
       ] }] };
     }
     case "department": {
@@ -173,11 +174,11 @@ export function buildReport(kind: ReportKind, d: Dataset, range: DateRange, depa
           score: ps.length ? Math.round((ps.reduce((a, p) => a + p.score, 0) / ps.length) * 10) / 10 : 0 };
       });
       type D = typeof rows[number];
-      return { ...base, summary: [...prodSummary, { label: "Factory effectiveness", value: fmtPct(eff.overall) }, { label: "Attendance rate", value: fmtPct(attS.rate) }],
-        tables: [{ title: "Department efficiency", rows, columns: [
-          { header: "Department", value: (r: D) => r.name }, { header: "Headcount", value: (r: D) => r.headcount },
-          { header: "Attendance %", value: (r: D) => r.s.rate }, { header: "Productivity %", value: (r: D) => r.productivity },
-          { header: "Avg performance score", value: (r: D) => r.score }, { header: "Overtime h", value: (r: D) => r.s.overtimeHours },
+      return { ...base, summary: [...prodSummary, { label: tr("Factory effectiveness"), value: fmtPct(eff.overall) }, { label: tr("Attendance rate"), value: fmtPct(attS.rate) }],
+        tables: [{ title: tr("Department efficiency"), rows, columns: [
+          { header: tr("Department"), value: (r: D) => r.name }, { header: tr("Headcount"), value: (r: D) => r.headcount },
+          { header: tr("Attendance %"), value: (r: D) => r.s.rate }, { header: tr("Productivity %"), value: (r: D) => r.productivity },
+          { header: tr("Avg performance score"), value: (r: D) => r.score }, { header: tr("Overtime h"), value: (r: D) => r.s.overtimeHours },
         ] }] };
     }
   }
